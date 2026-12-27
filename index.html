@@ -667,6 +667,10 @@
           <input type="text" id="searchInput" placeholder="Tìm theo tên sách hoặc tác giả..." />
         </div>
         <div class="stats-pill" id="statsPill">Đang tải...</div>
+        <label class="btn btn-primary" style="cursor:pointer;" title="Chọn thư mục chứa các file PDF để đọc Karaoke tự động">
+          📂 Chọn cả thư mục Sách (1 lần)
+          <input type="file" id="folderInput" webkitdirectory multiple accept=".pdf" style="display:none;" />
+        </label>
       </div>
 
       <div class="filter-row" id="categoryFilters"></div>
@@ -1019,6 +1023,21 @@
     let fallbackAudio = new Audio();
     let currentKaraokeBookId = null;
     let savedOfflineIds = new Set();
+    let connectedPdfMap = new Map();
+
+    function normalizeKey(str) {
+      return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    document.getElementById('folderInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []).filter(f => f.name.toLowerCase().endsWith('.pdf'));
+      connectedPdfMap.clear();
+      for (const f of files) {
+        const base = f.name.replace(/\.pdf$/i, '');
+        connectedPdfMap.set(normalizeKey(base), f);
+      }
+      showToast(`Đã kết nối thành công ${files.length} file PDF — bấm vào bất kỳ cuốn sách nào để đọc Karaoke ngay!`);
+    });
 
     // IndexedDB: TuSachQuangHongDB
     function openBookDB() {
@@ -1101,6 +1120,22 @@
         return;
       }
 
+      // Ưu tiên 2: Tìm trong thư mục PDF đã kết nối (1 lần)
+      const pathFile = (book.path || '').split('/').pop().replace(/\.pdf$/i, '');
+      const matchedFile = connectedPdfMap.get(normalizeKey(pathFile)) || connectedPdfMap.get(normalizeKey(book.title));
+      if (matchedFile) {
+        showToast('Đang tự động tách chữ từ thư mục sách...');
+        const sentences = await extractAndSavePdf(matchedFile, book.id);
+        if (sentences && sentences.length > 0) {
+          loadKaraokeSentences(sentences);
+          karaokeIndex = 0;
+          karaokePlaying = true;
+          speakKaraokeSentence(0);
+          return;
+        }
+      }
+
+      // Ưu tiên 3: Hiện hướng dẫn nạp lẻ
       const intro = [
         `Chào mừng bạn đến với chế độ đọc sách Karaoke của Tủ Sách Tinh Hoa — Phạm Quang Hồng.`,
         `Bạn đang chọn cuốn sách: ${book.title}, tác giả ${book.author}.`,
@@ -1235,10 +1270,8 @@
       speakKaraokeSentence(i);
     }
 
-    document.getElementById('pdfFileInput').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file || !window.pdfjsLib) return;
-      showToast('Đang tách chữ từ file PDF...');
+    async function extractAndSavePdf(file, bookId) {
+      if (!file || !window.pdfjsLib) return null;
       try {
         const buf = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
@@ -1281,20 +1314,31 @@
         const sentences = cleanedText.split(/(?<=[.!?…])\s+/).filter(s => s.trim().length > 2);
         if (sentences.length === 0) {
           showToast('File PDF này là dạng ảnh scan nên không tách được chữ.');
-          return;
+          return null;
         }
-        document.getElementById('karaokeTitle').textContent = file.name.replace(/\.pdf$/i, '');
-        if (currentKaraokeBookId !== null) {
-          await dbSaveBook(currentKaraokeBookId, sentences, 0);
+        if (bookId !== null) {
+          await dbSaveBook(bookId, sentences, 0);
           renderBooks();
         }
+        showToast(`Đã nạp ${sentences.length} câu từ ${pdf.numPages} trang PDF!`);
+        return sentences;
+      } catch (err) {
+        showToast('Không thể đọc file PDF này.');
+        return null;
+      }
+    }
+
+    document.getElementById('pdfFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      showToast('Đang tách chữ từ file PDF...');
+      const sentences = await extractAndSavePdf(file, currentKaraokeBookId);
+      if (sentences) {
+        document.getElementById('karaokeTitle').textContent = file.name.replace(/\.pdf$/i, '');
         loadKaraokeSentences(sentences);
         karaokeIndex = 0;
         karaokePlaying = true;
         speakKaraokeSentence(0);
-        showToast(`Đã nạp ${sentences.length} câu từ ${pdf.numPages} trang PDF!`);
-      } catch (err) {
-        showToast('Không thể đọc file PDF này.');
       }
     });
 
