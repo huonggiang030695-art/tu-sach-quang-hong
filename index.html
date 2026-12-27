@@ -992,6 +992,12 @@
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
       if (id === 'readerModal') document.getElementById('pdfFrame').src = '';
+      if (id === 'karaokeModal') {
+        karaokePlaying = false;
+        isPlaying = false;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        fallbackAudio.pause();
+      }
     }
 
     // QR & Share
@@ -1233,10 +1239,17 @@
         if (curEl) curEl.outerHTML = renderSentenceHtml(karaokeSentences[karaokeIndex], karaokeIndex);
       }
       document.querySelectorAll('.karaoke-sentence').forEach(el => el.classList.remove('karaoke-active'));
+      const box = document.getElementById('karaokeBox');
       const active = document.getElementById(`ks-${karaokeIndex}`);
       if (active) {
         active.classList.add('karaoke-active');
-        active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (box) {
+          const boxRect = box.getBoundingClientRect();
+          const activeRect = active.getBoundingClientRect();
+          if (activeRect.top < boxRect.top || activeRect.bottom > boxRect.bottom) {
+            active.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+          }
+        }
       }
       document.getElementById('karaokeProgress').textContent = `Câu ${karaokeSentences.length ? karaokeIndex + 1 : 0} / ${karaokeSentences.length}`;
       document.getElementById('btnKaraokePlay').textContent = karaokePlaying ? '⏸ Tạm dừng' : '▶ Phát';
@@ -1258,6 +1271,15 @@
       return chunks;
     }
 
+    function stopKaraokeWithError() {
+      karaokePlaying = false;
+      isPlaying = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      fallbackAudio.pause();
+      updateKaraokeUI();
+      showToast('Không phát được âm thanh — hãy bấm lại nút Phát để tiếp tục');
+    }
+
     function playFallbackTTS(text, rate, lang, onDone) {
       const chunks = splitTtsChunks(text, 175);
       let cIdx = 0;
@@ -1267,8 +1289,8 @@
         fallbackAudio.src = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${lang}&client=tw-ob&q=${encodeURIComponent(chunks[cIdx])}`;
         fallbackAudio.playbackRate = rate;
         fallbackAudio.onended = () => { cIdx++; nextChunk(); };
-        fallbackAudio.onerror = () => { cIdx++; nextChunk(); };
-        fallbackAudio.play().catch(() => { cIdx++; nextChunk(); });
+        fallbackAudio.onerror = () => { stopKaraokeWithError(); };
+        fallbackAudio.play().catch(() => { stopKaraokeWithError(); });
       }
       nextChunk();
     }
@@ -1326,12 +1348,17 @@
           updateKaraokeUI();
         }
       };
+      utter.onerror = (e) => {
+        if (e && (e.error === 'canceled' || e.error === 'interrupted')) return;
+        stopKaraokeWithError();
+      };
       window.speechSynthesis.speak(utter);
     }
 
     function karaokeToggle() {
       if (karaokePlaying) {
         karaokePlaying = false;
+        isPlaying = false;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         fallbackAudio.pause();
         updateKaraokeUI();
@@ -1454,6 +1481,12 @@
       utter.onend = () => {
         isPlaying = false;
         document.getElementById('btnPlayPause').textContent = '▶ Phát';
+      };
+      utter.onerror = (e) => {
+        if (e && (e.error === 'canceled' || e.error === 'interrupted')) return;
+        isPlaying = false;
+        document.getElementById('btnPlayPause').textContent = '▶ Phát';
+        showToast('Không phát được âm thanh — hãy bấm lại nút Phát để tiếp tục');
       };
       window.speechSynthesis.speak(utter);
       isPlaying = true;
