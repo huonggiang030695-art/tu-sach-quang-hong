@@ -803,6 +803,7 @@
             📂 Nạp file PDF từ máy tính để đọc Karaoke
             <input type="file" id="pdfFileInput" accept=".pdf" style="display:none;" />
           </label>
+          <button class="btn" onclick="karaokeHome()">⏮ Về đầu</button>
           <button class="btn" onclick="karaokePrev()">⏮ Lùi câu</button>
           <button class="btn btn-primary" id="btnKaraokePlay" onclick="karaokeToggle()">▶ Phát</button>
           <button class="btn" onclick="karaokeNext()">⏭ Tiến câu</button>
@@ -998,6 +999,7 @@
         isPlaying = false;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         fallbackAudio.pause();
+        fallbackAudio.src = '';
       }
     }
 
@@ -1209,8 +1211,12 @@
     function loadKaraokeSentences(sentences) {
       karaokeSentences = sentences.filter(s => s && s.trim().length > 0);
       if (isEnglishText(karaokeSentences)) {
-        document.getElementById('karaokeLangMode').value = 'en2vi';
-        document.getElementById('autoTranslateToggle').checked = true;
+        document.getElementById('karaokeLangMode').value = 'en';
+        document.getElementById('autoTranslateToggle').checked = false;
+        showToast('ℹ️ Sách nguyên bản tiếng Anh — có thể nghe Giọng Anh (EN) hoặc bật Dịch EN -> VN');
+      } else {
+        document.getElementById('karaokeLangMode').value = 'vi';
+        document.getElementById('autoTranslateToggle').checked = false;
       }
       renderedKaraokePage = -1;
       updateKaraokeUI();
@@ -1256,7 +1262,7 @@
       document.getElementById('btnKaraokePlay').textContent = karaokePlaying ? '⏸ Tạm dừng' : '▶ Phát';
     }
 
-    function splitTtsChunks(text, maxLen = 150) {
+    function splitTtsChunks(text, maxLen = 130) {
       const parts = text.trim().split(/(?<=[,;:])\s+/);
       const chunks = [];
       let cur = '';
@@ -1288,12 +1294,13 @@
       isPlaying = false;
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       fallbackAudio.pause();
+      fallbackAudio.src = '';
       updateKaraokeUI();
-      showToast('Không phát được âm thanh — hãy bấm lại nút Phát để tiếp tục');
+      showToast('Trình duyệt Chrome trên máy này chưa hỗ trợ giọng tiếng Việt hoặc mạng chặn TTS — hãy mở bằng Microsoft Edge hoặc điện thoại để nghe mượt nhất');
     }
 
     function playFallbackTTS(text, rate, lang, onDone) {
-      const chunks = splitTtsChunks(text, 150);
+      const chunks = splitTtsChunks(text, 130);
       let cIdx = 0;
       fallbackAudio.referrerPolicy = 'no-referrer';
       function nextChunk() {
@@ -1330,6 +1337,9 @@
       updateKaraokeUI();
       if (currentKaraokeBookId !== null) dbUpdateLastIndex(currentKaraokeBookId, idx);
       const rate = parseFloat(document.getElementById('karaokeSpeed').value || '1');
+      if ('speechSynthesis' in window && !window.speechSynthesis.onvoiceschanged) {
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
       const voices = ('speechSynthesis' in window)
         ? window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(targetLang))
         : [];
@@ -1363,17 +1373,35 @@
       };
       utter.onerror = (e) => {
         if (e && (e.error === 'canceled' || e.error === 'interrupted')) return;
-        stopKaraokeWithError();
+        playFallbackTTS(textToSpeak, rate, targetLang, () => {
+          if (karaokePlaying && karaokeIndex + 1 < karaokeSentences.length) {
+            speakKaraokeSentence(karaokeIndex + 1);
+          } else {
+            karaokePlaying = false;
+            updateKaraokeUI();
+          }
+        });
       };
       window.speechSynthesis.speak(utter);
     }
 
+    function karaokeHome() {
+      karaokePlaying = false;
+      isPlaying = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      fallbackAudio.pause();
+      fallbackAudio.src = '';
+      karaokeIndex = 0;
+      if (currentKaraokeBookId !== null) dbUpdateLastIndex(currentKaraokeBookId, 0);
+      updateKaraokeUI();
+    }
     function karaokeToggle() {
       if (karaokePlaying) {
         karaokePlaying = false;
         isPlaying = false;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         fallbackAudio.pause();
+        fallbackAudio.src = '';
         updateKaraokeUI();
       } else {
         karaokePlaying = true;
