@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>Tủ Sách Tinh Hoa — Phạm Quang Hồng</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1255,16 +1256,27 @@
       document.getElementById('btnKaraokePlay').textContent = karaokePlaying ? '⏸ Tạm dừng' : '▶ Phát';
     }
 
-    function splitTtsChunks(text, maxLen = 175) {
-      const words = text.trim().split(/\s+/);
+    function splitTtsChunks(text, maxLen = 150) {
+      const parts = text.trim().split(/(?<=[,;:])\s+/);
       const chunks = [];
       let cur = '';
-      for (const w of words) {
-        if ((cur + ' ' + w).trim().length > maxLen) {
+      for (const part of parts) {
+        if (part.length > maxLen) {
+          if (cur) { chunks.push(cur); cur = ''; }
+          const words = part.split(/\s+/);
+          for (const w of words) {
+            if ((cur + ' ' + w).trim().length > maxLen) {
+              if (cur) chunks.push(cur);
+              cur = w;
+            } else {
+              cur = cur ? cur + ' ' + w : w;
+            }
+          }
+        } else if ((cur + ' ' + part).trim().length > maxLen) {
           if (cur) chunks.push(cur);
-          cur = w;
+          cur = part;
         } else {
-          cur = cur ? cur + ' ' + w : w;
+          cur = cur ? cur + ' ' + part : part;
         }
       }
       if (cur) chunks.push(cur);
@@ -1281,8 +1293,9 @@
     }
 
     function playFallbackTTS(text, rate, lang, onDone) {
-      const chunks = splitTtsChunks(text, 175);
+      const chunks = splitTtsChunks(text, 150);
       let cIdx = 0;
+      fallbackAudio.referrerPolicy = 'no-referrer';
       function nextChunk() {
         if (!karaokePlaying) return;
         if (cIdx >= chunks.length) { onDone(); return; }
