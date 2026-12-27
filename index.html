@@ -1020,6 +1020,8 @@
     let karaokeSentences = [];
     let karaokeIndex = 0;
     let karaokePlaying = false;
+    let renderedKaraokePage = -1;
+    const KARAOKE_PAGE_SIZE = 30;
     let fallbackAudio = new Audio();
     let currentKaraokeBookId = null;
     let savedOfflineIds = new Set();
@@ -1151,14 +1153,22 @@
 
     function loadKaraokeSentences(sentences) {
       karaokeSentences = sentences.filter(s => s && s.trim().length > 0);
-      const box = document.getElementById('karaokeBox');
-      box.innerHTML = karaokeSentences.map((s, i) =>
-        `<span class="karaoke-sentence" id="ks-${i}" onclick="jumpKaraoke(${i})">${s} </span>`
-      ).join('');
+      renderedKaraokePage = -1;
       updateKaraokeUI();
     }
 
     function updateKaraokeUI() {
+      const page = Math.floor(karaokeIndex / KARAOKE_PAGE_SIZE);
+      if (page !== renderedKaraokePage) {
+        renderedKaraokePage = page;
+        const start = page * KARAOKE_PAGE_SIZE;
+        const end = Math.min(start + KARAOKE_PAGE_SIZE, karaokeSentences.length);
+        const box = document.getElementById('karaokeBox');
+        box.innerHTML = karaokeSentences.slice(start, end).map((s, offset) => {
+          const i = start + offset;
+          return `<span class="karaoke-sentence" id="ks-${i}" onclick="jumpKaraoke(${i})">${s} </span>`;
+        }).join('');
+      }
       document.querySelectorAll('.karaoke-sentence').forEach(el => el.classList.remove('karaoke-active'));
       const active = document.getElementById(`ks-${karaokeIndex}`);
       if (active) {
@@ -1277,6 +1287,8 @@
         const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
         let fullText = '';
         for (let p = 1; p <= pdf.numPages; p++) {
+          document.getElementById('karaokeProgress').textContent = `Đang xử lý trang ${p}/${pdf.numPages}...`;
+          await new Promise(r => setTimeout(r, 0));
           const page = await pdf.getPage(p);
           const content = await page.getTextContent();
           let pageText = '';
