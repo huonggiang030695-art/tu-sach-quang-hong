@@ -1015,6 +1015,7 @@
     let karaokeSentences = [];
     let karaokeIndex = 0;
     let karaokePlaying = false;
+    let fallbackAudio = new Audio();
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1057,28 +1058,65 @@
       document.getElementById('btnKaraokePlay').textContent = karaokePlaying ? '⏸ Tạm dừng' : '▶ Phát';
     }
 
-    function speakKaraokeSentence(idx) {
-      if (!('speechSynthesis' in window)) { showToast('Trình duyệt không hỗ trợ TTS.'); return; }
-      window.speechSynthesis.cancel();
-      if (idx < 0 || idx >= karaokeSentences.length) {
-        karaokePlaying = false;
-        updateKaraokeUI();
-        return;
+    function splitTtsChunks(text, maxLen = 175) {
+      const words = text.trim().split(/\s+/);
+      const chunks = [];
+      let cur = '';
+      for (const w of words) {
+        if ((cur + ' ' + w).trim().length > maxLen) {
+          if (cur) chunks.push(cur);
+          cur = w;
+        } else {
+          cur = cur ? cur + ' ' + w : w;
+        }
       }
-      const voices = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('vi'));
-      if (voices.length === 0) {
-        const msg = 'Trình duyệt này chưa có giọng tiếng Việt — ông/bà hãy mở web bằng Microsoft Edge hoặc trên điện thoại để nghe giọng tiếng Việt chuẩn nhé.';
-        document.getElementById('audioStatus').textContent = msg;
-        showToast(msg);
+      if (cur) chunks.push(cur);
+      return chunks;
+    }
+
+    function playFallbackTTS(text, rate, onDone) {
+      const chunks = splitTtsChunks(text, 175);
+      let cIdx = 0;
+      function nextChunk() {
+        if (!karaokePlaying) return;
+        if (cIdx >= chunks.length) { onDone(); return; }
+        fallbackAudio.src = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(chunks[cIdx])}`;
+        fallbackAudio.playbackRate = rate;
+        fallbackAudio.onended = () => { cIdx++; nextChunk(); };
+        fallbackAudio.onerror = () => { cIdx++; nextChunk(); };
+        fallbackAudio.play().catch(() => { cIdx++; nextChunk(); });
+      }
+      nextChunk();
+    }
+
+    function speakKaraokeSentence(idx) {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      fallbackAudio.pause();
+      if (idx < 0 || idx >= karaokeSentences.length) {
         karaokePlaying = false;
         updateKaraokeUI();
         return;
       }
       karaokeIndex = idx;
       updateKaraokeUI();
+      const rate = parseFloat(document.getElementById('karaokeSpeed').value || '1');
+      const voices = ('speechSynthesis' in window)
+        ? window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('vi'))
+        : [];
+      if (voices.length === 0) {
+        playFallbackTTS(karaokeSentences[idx], rate, () => {
+          if (karaokePlaying && karaokeIndex + 1 < karaokeSentences.length) {
+            speakKaraokeSentence(karaokeIndex + 1);
+          } else {
+            karaokePlaying = false;
+            updateKaraokeUI();
+          }
+        });
+        return;
+      }
       const utter = new SpeechSynthesisUtterance(karaokeSentences[idx]);
       utter.lang = 'vi-VN';
-      utter.rate = parseFloat(document.getElementById('karaokeSpeed').value || '1');
+      utter.rate = rate;
       const gender = document.getElementById('voiceGender').value;
       const preferred = voices.find(v => gender === 'male'
         ? /namminh|nam|male|minh|an/i.test(v.name)
@@ -1099,7 +1137,8 @@
     function karaokeToggle() {
       if (karaokePlaying) {
         karaokePlaying = false;
-        window.speechSynthesis.cancel();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        fallbackAudio.pause();
         updateKaraokeUI();
       } else {
         karaokePlaying = true;
