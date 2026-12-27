@@ -887,6 +887,7 @@
               <span class="cat-tag">${b.category}</span>
               <span class="fmt-tag">${b.format} · ${b.sizeMB} MB</span>
             </div>
+            ${savedOfflineIds.has(b.id) ? '<div style="color:#15803d;font-weight:700;font-size:0.75rem;margin-top:4px;">✓ Đã lưu offline</div>' : ''}
             <h3 class="book-title" title="${b.title}">${b.title}</h3>
             <p class="book-author">${b.author}</p>
           </div>
@@ -1016,23 +1017,98 @@
     let karaokeIndex = 0;
     let karaokePlaying = false;
     let fallbackAudio = new Audio();
+    let currentKaraokeBookId = null;
+    let savedOfflineIds = new Set();
+
+    // IndexedDB: TuSachQuangHongDB
+    function openBookDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('TuSachQuangHongDB', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('books')) {
+            db.createObjectStore('books', { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGetBook(id) {
+      try {
+        const db = await openBookDB();
+        return await new Promise((res) => {
+          const tx = db.transaction('books', 'readonly');
+          const r = tx.objectStore('books').get(id);
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => res(null);
+        });
+      } catch { return null; }
+    }
+
+    async function dbSaveBook(id, sentences, lastIndex = 0) {
+      try {
+        const db = await openBookDB();
+        await new Promise((res) => {
+          const tx = db.transaction('books', 'readwrite');
+          tx.objectStore('books').put({ id, sentences, lastIndex });
+          tx.oncomplete = () => res();
+          tx.onerror = () => res();
+        });
+        savedOfflineIds.add(id);
+      } catch {}
+    }
+
+    async function dbUpdateLastIndex(id, lastIndex) {
+      if (!savedOfflineIds.has(id)) return;
+      const rec = await dbGetBook(id);
+      if (rec) await dbSaveBook(id, rec.sentences, lastIndex);
+    }
+
+    (async function initOfflineBadges() {
+      try {
+        const db = await openBookDB();
+        const keys = await new Promise((res) => {
+          const tx = db.transaction('books', 'readonly');
+          const r = tx.objectStore('books').getAllKeys();
+          r.onsuccess = () => res(r.result || []);
+          r.onerror = () => res([]);
+        });
+        savedOfflineIds = new Set(keys);
+        if (keys.length > 0) renderBooks();
+      } catch {}
+    })();
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    function openKaraoke(book) {
+    async function openKaraoke(book) {
+      currentKaraokeBookId = book.id;
       document.getElementById('karaokeTitle').textContent = book.title;
       document.getElementById('karaokeAuthor').textContent = `${book.author} · ${book.category}`;
+      document.getElementById('karaokeModal').classList.add('open');
+
+      const saved = await dbGetBook(book.id);
+      if (saved && saved.sentences && saved.sentences.length > 0) {
+        loadKaraokeSentences(saved.sentences);
+        const startIdx = Math.min(saved.lastIndex || 0, saved.sentences.length - 1);
+        karaokeIndex = startIdx;
+        karaokePlaying = true;
+        speakKaraokeSentence(startIdx);
+        showToast(`Đã mở sách đã lưu offline (từ câu ${startIdx + 1})`);
+        return;
+      }
+
       const intro = [
         `Chào mừng bạn đến với chế độ đọc sách Karaoke của Tủ Sách Tinh Hoa — Phạm Quang Hồng.`,
         `Bạn đang chọn cuốn sách: ${book.title}, tác giả ${book.author}.`,
         `Để đọc và nghe Karaoke trọn vẹn toàn bộ nội dung cuốn sách này, hãy bấm nút "Nạp file PDF từ máy tính để đọc Karaoke" ở phía trên và chọn file PDF tương ứng.`,
-        `Hệ thống sẽ tự động tách toàn bộ chữ trong file PDF ngay trên trình duyệt của bạn mà không cần tải lên máy chủ.`,
+        `Hệ thống sẽ tự động tách toàn bộ chữ trong file PDF ngay trên trình duyệt của bạn và lưu offline để lần sau mở đọc ngay.`,
         `Chúc bạn có những phút giây đọc sách thật thư thái và nhiều tri thức quý giá!`
       ];
       loadKaraokeSentences(intro);
-      document.getElementById('karaokeModal').classList.add('open');
       karaokeIndex = 0;
       karaokePlaying = true;
       speakKaraokeSentence(0);
@@ -1099,6 +1175,7 @@
       }
       karaokeIndex = idx;
       updateKaraokeUI();
+      if (currentKaraokeBookId !== null) dbUpdateLastIndex(currentKaraokeBookId, idx);
       const rate = parseFloat(document.getElementById('karaokeSpeed').value || '1');
       const voices = ('speechSynthesis' in window)
         ? window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('vi'))
@@ -1207,6 +1284,10 @@
           return;
         }
         document.getElementById('karaokeTitle').textContent = file.name.replace(/\.pdf$/i, '');
+        if (currentKaraokeBookId !== null) {
+          await dbSaveBook(currentKaraokeBookId, sentences, 0);
+          renderBooks();
+        }
         loadKaraokeSentences(sentences);
         karaokeIndex = 0;
         karaokePlaying = true;
