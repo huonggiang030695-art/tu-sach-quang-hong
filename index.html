@@ -1,351 +1,1029 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="warm">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tủ Sách Tinh Hoa — Phạm Quang Hồng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #fdf6e3;
-      --card: #fffaf0;
-      --text: #3b2f2f;
-      --muted: #6f5e53;
-      --primary: #b45309;
-      --primary-hover: #92400e;
-      --border: #e6d5b8;
-      --font-size: 16px;
+      --bg: #fbf6ee;
+      --bg-card: #fffdf9;
+      --bg-soft: #f3eadc;
+      --text: #2c2218;
+      --text-muted: #6e5c49;
+      --accent: #b87333;
+      --accent-2: #d4a359;
+      --border: #e6d8c3;
+      --shadow: 0 10px 30px rgba(82, 54, 24, 0.08);
+      --gold-grad: linear-gradient(135deg, #d4af37, #f5e196, #b8860b, #f5e196);
     }
-    body.theme-paper {
-      --bg: #f5f5f4; --card: #ffffff; --text: #1c1917; --muted: #57534e;
-      --primary: #0f766e; --primary-hover: #115e59; --border: #e7e5e4;
+    [data-theme="paper"] {
+      --bg: #f4ecd8;
+      --bg-card: #faf4e6;
+      --bg-soft: #e9dec3;
+      --text: #2b2620;
+      --text-muted: #665d50;
+      --accent: #8c5a2b;
+      --accent-2: #b5834c;
+      --border: #d8cbb0;
+      --shadow: 0 10px 28px rgba(60, 48, 30, 0.09);
     }
-    body.theme-dark {
-      --bg: #1e1b18; --card: #2a2521; --text: #f3ece1; --muted: #b8ab9a;
-      --primary: #d97706; --primary-hover: #f59e0b; --border: #443b34;
+    [data-theme="dark"] {
+      --bg: #151311;
+      --bg-card: #1f1b18;
+      --bg-soft: #2a241f;
+      --text: #efe7dc;
+      --text-muted: #b0a394;
+      --accent: #d4a359;
+      --accent-2: #e6be7a;
+      --border: #362e26;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg); color: var(--text); font-size: var(--font-size);
-      line-height: 1.6; padding-bottom: 110px; transition: all 0.25s ease;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.3s ease, color 0.3s ease;
+      padding-bottom: 110px;
     }
+    .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+
     /* Header */
     header {
-      background: var(--card); border-bottom: 1px solid var(--border);
-      padding: 12px 20px; position: sticky; top: 0; z-index: 50;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg-card) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .avatar-sm {
-      width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
-      border: 2px solid var(--primary); background: #ddd;
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .brand h1 { font-size: 1.15em; color: var(--primary); }
-    .brand p { font-size: 0.8em; color: var(--muted); }
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: var(--gold-grad);
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.35);
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .avatar-ring img, .avatar-fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: var(--bg-soft);
+    }
+    .avatar-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.95rem;
+    }
+    .brand h1 {
+      font-size: 1.35rem;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .theme-switcher {
+      display: flex;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .theme-btn.active {
+      background: var(--bg-card);
+      color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
     .btn {
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 0.85em;
-      font-weight: 600; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.15s, border-color 0.2s, background 0.2s;
     }
-    .btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-zalo { background: #0068ff; color: #fff; border-color: #0068ff; }
-    /* Layout */
-    .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
-    @media (max-width: 820px) { .container { grid-template-columns: 1fr; } }
-    /* Owner Card */
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
     }
-    .owner-card { text-align: center; }
-    .avatar-lg {
-      width: 100px; height: 100px; border-radius: 50%; object-fit: cover;
-      border: 3px solid var(--primary); margin-bottom: 10px;
-      box-shadow: 0 0 0 4px rgba(180,83,9,0.15);
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px;
     }
-    .owner-card h2 { font-size: 1.1em; margin-bottom: 4px; }
-    .owner-card p { font-size: 0.85em; color: var(--muted); margin-bottom: 12px; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; font-size: 0.85em; }
-    .stat-box { background: var(--bg); padding: 8px; border-radius: 10px; border: 1px solid var(--border); }
-    /* Main Content */
-    .search-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .search-bar input {
-      flex: 1; min-width: 220px; padding: 10px 16px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.95em;
+
+    /* Owner Corner Card */
+    .owner-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+      position: relative;
+      overflow: hidden;
     }
-    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
-    .book-item {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+    .owner-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 60%);
+      pointer-events: none;
+    }
+    .owner-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex: 1;
+      min-width: 260px;
+    }
+    .owner-avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      padding: 3.5px;
+      background: var(--gold-grad);
+      box-shadow: 0 8px 24px rgba(184, 115, 51, 0.25);
+      flex-shrink: 0;
+    }
+    .owner-avatar img, .owner-avatar .avatar-fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .owner-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: var(--bg-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .owner-info h2 { font-size: 1.6rem; line-height: 1.2; margin-bottom: 4px; }
+    .owner-info p { color: var(--text-muted); font-size: 0.92rem; }
+
+    .owner-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .zalo-btn {
+      position: relative;
+      background: linear-gradient(135deg, #0068ff, #0091ff);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(0, 104, 255, 0.3);
+      overflow: visible;
+    }
+    .zalo-btn::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 999px;
+      border: 2px solid rgba(0, 145, 255, 0.55);
+      animation: ripple 2.2s infinite ease-out;
+      pointer-events: none;
+    }
+    @keyframes ripple {
+      0% { transform: scale(0.98); opacity: 0.8; }
+      100% { transform: scale(1.14); opacity: 0; }
+    }
+
+    /* Search & Filters */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .search-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px 12px 42px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+    .stats-pill {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-weight: 600;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Book Grid */
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .book-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.03);
       transition: transform 0.2s, box-shadow 0.2s;
     }
-    .book-item:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
-    .book-cat { font-size: 0.72em; color: var(--primary); font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
-    .book-title { font-size: 0.95em; font-weight: 700; margin-bottom: 4px; }
-    .book-author { font-size: 0.82em; color: var(--muted); margin-bottom: 12px; }
-    .book-actions { display: flex; gap: 6px; }
-    .book-actions .btn { flex: 1; justify-content: center; padding: 6px 8px; font-size: 0.8em; }
-    /* Audio Player Bar */
-    .player-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
-      border-top: 2px solid var(--primary); padding: 10px 20px; z-index: 100;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      box-shadow: 0 -4px 16px rgba(0,0,0,0.1);
+    .book-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
     }
-    .player-info { font-size: 0.9em; font-weight: 600; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .player-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    /* Modal PDF / 3D Reader */
-    .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-      z-index: 200; align-items: center; justify-content: center; padding: 16px;
+    .book-meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
     }
-    .modal.active { display: flex; }
-    .modal-box {
-      background: var(--card); width: 100%; max-width: 1000px; height: 90vh;
-      border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+    .cat-tag {
+      background: var(--bg-soft);
+      color: var(--accent);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .fmt-tag {
+      color: var(--text-muted);
+    }
+    .book-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 8px 0 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .book-author {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+    .book-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .book-actions .btn {
+      flex: 1;
+      justify-content: center;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+    }
+    .status-select {
+      width: 100%;
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
       border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 12, 9, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 860px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.4);
     }
     .modal-header {
-      padding: 12px 18px; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .modal-body { flex: 1; background: #525659; }
-    .modal-body iframe { width: 100%; height: 100%; border: none; }
-    .qr-box { text-align: center; padding: 24px; max-width: 360px; height: auto; }
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* 3D Flip Book Reader */
+    .reader-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .flip-stage {
+      perspective: 1600px;
+      min-height: 360px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      margin: 12px 0;
+    }
+    .flip-book {
+      width: 100%;
+      max-width: 680px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.05), 0 12px 30px rgba(0,0,0,0.12);
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-book.flipping { transform: rotateY(-14deg) scale(0.98); }
+    .reader-content {
+      font-size: var(--reader-fs, 17px);
+      line-height: 1.75;
+    }
+    .pdf-frame {
+      width: 100%;
+      height: 62vh;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 12px;
+      background: #fff;
+    }
+
+    /* Sticky Audio Player */
+    .audio-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: color-mix(in srgb, var(--bg-card) 94%, transparent);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 18px;
+      box-shadow: 0 -8px 28px rgba(0,0,0,0.12);
+    }
+    .audio-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .audio-info {
+      min-width: 180px;
+      max-width: 280px;
+    }
+    .audio-info strong {
+      display: block;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .audio-info span { font-size: 0.75rem; color: var(--text-muted); }
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .audio-controls select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 80px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      transform: translateY(-8px);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 640px) {
+      .owner-card { padding: 18px; }
+      .owner-avatar { width: 68px; height: 68px; }
+      .audio-bar { padding: 10px 12px; }
+    }
   </style>
 </head>
 <body>
-
-<header>
-  <div class="brand">
-    <img src="./avatar-quang-hong.jpg" alt="Phạm Quang Hồng" class="avatar-sm" onerror="this.src='https://ui-avatars.com/api/?name=Quang+Hong&background=b45309&color=fff'">
-    <div>
-      <h1>Tủ Sách Tinh Hoa — Phạm Quang Hồng</h1>
-      <p>Đọc sách lật 3D • Sách nói tiếng Việt • Sống khỏe chủ động</p>
-    </div>
-  </div>
-  <div class="controls">
-    <button class="btn" onclick="setFont(14)">A-</button>
-    <button class="btn" onclick="setFont(16)">A</button>
-    <button class="btn" onclick="setFont(19)">A+</button>
-    <button class="btn" onclick="setFont(22)">A++</button>
-    <button class="btn" onclick="setTheme('')">Ấm</button>
-    <button class="btn" onclick="setTheme('theme-paper')">Giấy</button>
-    <button class="btn" onclick="setTheme('theme-dark')">Đêm</button>
-    <button class="btn" onclick="openQR()">Mã QR</button>
-    <button class="btn btn-primary" onclick="shareApp()">Tặng Bạn Bè</button>
-  </div>
-</header>
-
-<div class="container">
-  <aside>
-    <div class="card owner-card">
-      <img src="./avatar-quang-hong.jpg" alt="Phạm Quang Hồng" class="avatar-lg" onerror="this.src='https://ui-avatars.com/api/?name=Quang+Hong&background=b45309&color=fff&size=128'">
-      <h2>Phạm Quang Hồng</h2>
-      <p>Dược sĩ • Cựu chiến binh • Chia sẻ tri thức & Sống khỏe chủ động mỗi ngày</p>
-      <a href="https://zalo.me/0913041135" target="_blank" class="btn btn-zalo" style="width:100%; justify-content:center; padding:8px;">
-        Kết nối Zalo: 0913041135
-      </a>
-      <div class="stats">
-        <div class="stat-box"><strong id="totalCount">0</strong><br>Cuốn sách</div>
-        <div class="stat-box"><strong id="favCount">0</strong><br>Tâm đắc</div>
-      </div>
-    </div>
-  </aside>
-
-  <main>
-    <div class="search-bar">
-      <input type="text" id="searchInput" placeholder="Tìm tên sách hoặc tác giả (ví dụ: Thói quen, Thích Nhất Hạnh...)" oninput="renderBooks()" />
-    </div>
-    <div class="tags" id="catTags"></div>
-    <div class="book-grid" id="bookGrid"></div>
-  </main>
-</div>
-
-<div class="player-bar">
-  <div class="player-info" id="playerTitle">Chọn 1 cuốn sách để nghe Sách Nói</div>
-  <div class="player-controls">
-    <button class="btn btn-primary" id="playBtn" onclick="toggleSpeak()">▶ Phát</button>
-    <button class="btn" onclick="stopSpeak()">⏹ Dừng</button>
-    <select id="rateSelect" class="btn" onchange="changeRate()">
-      <option value="0.9">0.9x Chậm</option>
-      <option value="1.0" selected>1.0x Chuẩn</option>
-      <option value="1.2">1.2x Nhanh</option>
-    </select>
-    <button class="btn" id="ambientBtn" onclick="toggleAmbient()">🎵 Nhạc 432Hz: Tắt</button>
-  </div>
-</div>
-
-<!-- Modal đọc sách -->
-<div class="modal" id="readerModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <strong id="readerTitle">Đang đọc sách</strong>
-      <div style="display:flex; gap:8px;">
-        <a id="openNewTab" target="_blank" class="btn">Mở tab mới</a>
-        <button class="btn btn-primary" onclick="closeReader()">Đóng</button>
-      </div>
-    </div>
-    <div class="modal-body">
-      <iframe id="pdfFrame" src=""></iframe>
-    </div>
-  </div>
-</div>
-
-<!-- Modal QR -->
-<div class="modal" id="qrModal">
-  <div class="modal-box qr-box">
-    <h3 style="margin-bottom:10px;">Quét mã mở trên điện thoại</h3>
-    <img id="qrImg" src="" alt="QR Code" style="margin:10px auto; border-radius:10px; border:1px solid var(--border);" />
-    <p style="font-size:0.85em; color:var(--muted); margin-bottom:14px;">Dùng camera điện thoại quét để đọc mọi lúc mọi nơi</p>
-    <button class="btn btn-primary" onclick="document.getElementById('qrModal').classList.remove('active')">Đóng</button>
-  </div>
-</div>
-
-<script>
-  const BASE_FOLDER = "./tu-sach-quang-hong/Sách quý PTBT - Self-help book/";
-  const books = [
-    { title: "7 Thói Quen Hiệu Quả", author: "Stephen R. Covey", cat: "Phát triển bản thân", file: "7 Thói Quen Hiệu Quả - Stephen R. Covey.pdf", summary: "Bảy thói quen cốt lõi giúp rèn luyện tính chủ động, xác định mục tiêu và sống cân bằng mỗi ngày." },
-    { title: "7 Thói Quen Để Thành Đạt", author: "Stephen R. Covey", cat: "Phát triển bản thân", file: "7 Thói Quen Để Thành Đạt - Stephen R. Covey.pdf", summary: "Hướng dẫn chuyển hóa từ lệ thuộc sang độc lập và tương thuộc để làm chủ cuộc đời." },
-    { title: "An Lạc Từng Bước Chân", author: "Thích Nhất Hạnh", cat: "Tâm hồn & Thiền", file: "An Lạc Từng Bước Chân - Thích Nhất Hạnh.pdf", summary: "Thực tập chánh niệm trong từng hơi thở, bước chân để tìm thấy sự bình an ngay trong hiện tại." },
-    { title: "Am Mây Ngủ", author: "Thích Nhất Hạnh", cat: "Tâm hồn & Thiền", file: "Am Mây Ngủ - Thích Nhất Hạnh.pdf", summary: "Những trang viết nhẹ nhàng, sâu lắng giúp tâm trí thư giãn và buông bỏ phiền lo." },
-    { title: "Atomic Habit (Thay Đổi Tí Hon)", author: "James Clear", cat: "Tư duy & Thói quen", file: "Atomic Habit Thay đổi tí hon hiệu quả bất ngờ.pdf", summary: "Chỉ cần tốt hơn một phần trăm mỗi ngày, những thói quen nhỏ sẽ tạo ra kết quả phi thường." },
-    { title: "5 Ngôn Ngữ Tình Yêu", author: "Gary Chapman", cat: "Gia đình & Giao tiếp", file: "5 Ngôn Ngữ Tình Yêu - Gary Chapman.pdf", summary: "Thấu hiểu 5 cách thể hiện yêu thương để gắn kết vợ chồng, con cháu và bạn bè." },
-    { title: "10 Nghịch Lý Cuộc Sống", author: "Kent M. Keith", cat: "Tâm hồn & Thiền", file: "10 nghịch lý cuộc sống - Kent M. Keith.pdf", summary: "Tìm thấy ý nghĩa và sự an nhiên ngay cả khi đối diện với những điều bất như ý." },
-    { title: "Hạnh Phúc Hơn", author: "Dan Harris", cat: "Tâm hồn & Thiền", file: "10_ Hanh Phuc Hon - Dan Harris.pdf", summary: "Cách thực hành thiền định thực tế, giúp giảm căng thẳng và sống tích cực hơn." },
-    { title: "12 Quy Luật Cuộc Đời", author: "Jordan Peterson", cat: "Tư duy & Thói quen", file: "12 Quy Luật Cuộc Đời_ Thần Dược Cho Cuộc Sống.pdf", summary: "Những nguyên tắc nền tảng giúp sống kỷ luật, vững vàng và có trách nhiệm với bản thân." },
-    { title: "15 Nguyên Tắc Vàng Về Phát Triển Bản thân", author: "John C. Maxwell", cat: "Phát triển bản thân", file: "15 Nguyên Tắc Vàng Về Phát Triển Bản Thân - John C. Maxwell.pdf", summary: "Lộ trình phát triển năng lực và trí tuệ bền vững suốt đời." },
-    { title: "21 Nguyên Tắc Vàng Của Nghệ Thuật Lãnh Đạo", author: "John C. Maxwell", cat: "Kinh doanh & Lãnh đạo", file: "21 Nguyên Tắc Vàng Của Nghệ Thuật Lãnh Đạo.pdf", summary: "Đúc kết những phẩm chất tạo nên uy tín và sức ảnh hưởng trong cộng đồng." },
-    { title: "Ai Lấy Miếng Pho Mát Của Tôi", author: "Spencer Johnson", cat: "Tư duy & Thói quen", file: "Ai lay mieng pho mai cua toi.pdf", summary: "Câu chuyện ngụ ngôn ngắn gọn về cách thích nghi linh hoạt trước mọi thay đổi của cuộc sống." }
-  ];
-
-  let activeCat = "Tất cả";
-  let favs = JSON.parse(localStorage.getItem("qh_favs") || "[]");
-  let currentBook = null;
-  let audioCtx = null, osc = null, isAmbientOn = false;
-
-  const cats = ["Tất cả", "Tâm đắc", ...new Set(books.map(b => b.cat))];
-  document.getElementById("totalCount").textContent = books.length;
-  document.getElementById("favCount").textContent = favs.length;
-
-  function renderTags() {
-    document.getElementById("catTags").innerHTML = cats.map(c =>
-      `<button class="btn ${activeCat===c?'btn-primary':''}" onclick="activeCat='${c}';renderTags();renderBooks();">${c}</button>`
-    ).join("");
-  }
-
-  function renderBooks() {
-    const q = document.getElementById("searchInput").value.toLowerCase().trim();
-    const list = books.filter(b => {
-      const matchQ = b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
-      const matchCat = activeCat === "Tất cả" ? true : activeCat === "Tâm đắc" ? favs.includes(b.title) : b.cat === activeCat;
-      return matchQ && matchCat;
-    });
-    document.getElementById("bookGrid").innerHTML = list.map((b, i) => `
-      <div class="book-item">
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="avatar-ring">
+          <img src="./avatar-quang-hong.jpg" alt="Phạm Quang Hồng" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="avatar-fallback" style="display:none;">PQH</div>
+        </div>
         <div>
-          <div class="book-cat">${b.cat}</div>
-          <div class="book-title">${b.title}</div>
-          <div class="book-author">${b.author}</div>
-        </div>
-        <div class="book-actions">
-          <button class="btn btn-primary" onclick="openReader('${b.title}', '${b.file}')">📖 Đọc</button>
-          <button class="btn" onclick="playBook('${b.title}', '${b.summary}')">🎧 Nghe</button>
-          <button class="btn" onclick="toggleFav('${b.title}')">${favs.includes(b.title) ? '❤️' : '🤍'}</button>
+          <h1 class="serif">Tủ Sách Tinh Hoa</h1>
+          <p>Phạm Quang Hồng — Chia sẻ tri thức &amp; Sống khỏe chủ động</p>
         </div>
       </div>
-    `).join("");
-  }
 
-  function toggleFav(title) {
-    if (favs.includes(title)) favs = favs.filter(x => x !== title);
-    else favs.push(title);
-    localStorage.setItem("qh_favs", JSON.stringify(favs));
-    document.getElementById("favCount").textContent = favs.length;
+      <div class="header-actions">
+        <div class="theme-switcher" role="group" aria-label="Chế độ nền">
+          <button class="theme-btn active" data-theme="warm">Ấm</button>
+          <button class="theme-btn" data-theme="paper">Giấy</button>
+          <button class="theme-btn" data-theme="dark">Đêm</button>
+        </div>
+        <button class="btn" id="btnQR">📱 Mã QR</button>
+        <button class="btn btn-primary" id="btnShare">🎁 Tặng Bạn Bè</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Góc Chủ Nhân -->
+    <section class="owner-card">
+      <div class="owner-left">
+        <div class="owner-avatar">
+          <img src="./avatar-quang-hong.jpg" alt="Phạm Quang Hồng" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="avatar-fallback" style="display:none;font-size:1.4rem;">PQH</div>
+        </div>
+        <div class="owner-info">
+          <span class="owner-badge">Góc Chủ Nhân</span>
+          <h2 class="serif">Phạm Quang Hồng</h2>
+          <p>Chia sẻ tri thức &amp; Sống khỏe chủ động — Nơi lưu giữ những cuốn sách quý về phát triển bản thân, sức khỏe, thiền định và tư duy thịnh vượng.</p>
+        </div>
+      </div>
+      <div class="owner-actions">
+        <a class="zalo-btn" href="https://zalo.me/0913041135" target="_blank" rel="noopener">
+          💬 Kết nối Zalo: 0913041135
+        </a>
+      </div>
+    </section>
+
+    <!-- Tìm kiếm & Bộ lọc -->
+    <section class="controls">
+      <div class="search-row">
+        <div class="search-box">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="searchInput" placeholder="Tìm theo tên sách hoặc tác giả..." />
+        </div>
+        <div class="stats-pill" id="statsPill">Đang tải...</div>
+      </div>
+
+      <div class="filter-row" id="categoryFilters"></div>
+      <div class="filter-row" id="statusFilters">
+        <button class="chip active" data-status="all">Tất cả trạng thái</button>
+        <button class="chip" data-status="unread">Chưa đọc</button>
+        <button class="chip" data-status="listening">Đang nghe</button>
+        <button class="chip" data-status="favorite">Tâm đắc</button>
+      </div>
+    </section>
+
+    <!-- Danh sách sách -->
+    <section class="book-grid" id="bookGrid"></section>
+    <div class="pagination" id="pagination"></div>
+  </main>
+
+  <!-- Trình đọc sách lật 3D -->
+  <div class="modal-backdrop" id="readerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <strong id="readerTitle" class="serif" style="font-size:1.25rem;">Tên sách</strong>
+          <div id="readerAuthor" style="font-size:0.8rem;color:var(--text-muted);">Tác giả</div>
+        </div>
+        <div class="reader-toolbar">
+          <button class="btn" onclick="setFontSize(15)">A</button>
+          <button class="btn" onclick="setFontSize(18)">A+</button>
+          <button class="btn" onclick="setFontSize(22)">A++</button>
+          <button class="btn btn-primary" id="btnTogglePdf">📄 Xem PDF gốc</button>
+          <button class="btn" onclick="closeModal('readerModal')">✕ Đóng</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="flip-stage" id="flipStage">
+          <div class="flip-book" id="flipBook">
+            <div class="reader-content" id="readerContent"></div>
+            <div style="display:flex;justify-content:space-between;margin-top:22px;padding-top:14px;border-top:1px solid var(--border);">
+              <button class="btn" onclick="flipPage(-1)">◀ Trang trước</button>
+              <span id="pageIndicator" style="font-size:0.85rem;color:var(--text-muted);align-self:center;">Trang 1 / 3</span>
+              <button class="btn" onclick="flipPage(1)">Trang sau ▶</button>
+            </div>
+          </div>
+        </div>
+        <iframe id="pdfFrame" class="pdf-frame" style="display:none;"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Mã QR -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal" style="max-width:380px;text-align:center;">
+      <div class="modal-header">
+        <strong>Quét Mã QR Mở Trên Điện Thoại</strong>
+        <button class="btn" onclick="closeModal('qrModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="qrImg" alt="QR Code" style="width:220px;height:220px;border-radius:12px;border:1px solid var(--border);margin:8px auto;display:block;background:#fff;" />
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-top:10px;">Mở camera điện thoại và quét mã để truy cập nhanh Tủ Sách Tinh Hoa.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trình nghe Sách Nói (Audio) -->
+  <div class="audio-bar">
+    <div class="audio-inner">
+      <div class="audio-info">
+        <strong id="audioTitle">Chưa chọn sách nói</strong>
+        <span id="audioStatus">Chọn "Nghe" trên bất kỳ cuốn sách nào</span>
+      </div>
+      <div class="audio-controls">
+        <button class="btn" id="btnRewind">-15s</button>
+        <button class="btn btn-primary" id="btnPlayPause">▶ Phát</button>
+        <button class="btn" id="btnForward">+15s</button>
+        <select id="voiceGender" title="Giọng đọc">
+          <option value="female">Giọng Nữ (VN)</option>
+          <option value="male">Giọng Nam (VN)</option>
+        </select>
+        <select id="speedSelect" title="Tốc độ">
+          <option value="0.85">0.85x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+        </select>
+        <select id="sleepSelect" title="Hẹn giờ ngủ">
+          <option value="0">Hẹn giờ: Tắt</option>
+          <option value="15">15 phút</option>
+          <option value="30">30 phút</option>
+          <option value="60">60 phút</option>
+        </select>
+        <button class="btn" id="btnAlpha">🎵 Alpha 432Hz: Tắt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const BOOKS = [{"id":1,"title":"10 nghịch lý cuộc sống","author":"Kent M. Keith","category":"Phát triển bản thân","format":"PDF","sizeMB":0.74,"path":"./Sách quý PTBT - Self-help book/10 nghịch lý cuộc sống - Kent M. Keith.pdf"},{"id":2,"title":"100 Quy Luat Bat Bien De Thanh Cong Trong Kinh Doanh","author":"Brian Tracy","category":"Gia đình \u0026 Giao tiếp","format":"PDF","sizeMB":1.4,"path":"./Sách quý PTBT - Self-help book/100 Quy Luat Bat Bien De Thanh Cong Trong Kinh Doanh - Brian Tracy.pdf"},{"id":3,"title":"10  Hanh Phuc Hon","author":"Dan Harris","category":"Phát triển bản thân","format":"PDF","sizeMB":4.47,"path":"./Sách quý PTBT - Self-help book/10_ Hanh Phuc Hon - Dan Harris.pdf"},{"id":4,"title":"12 Quy Luật Cuộc Đời  Thần Dược Cho Cuộc Sống Hiện Đại","author":"Jordan B. Peterson \u0026 Bùi Cẩm Tú (dịch)","category":"Phát triển bản thân","format":"PDF","sizeMB":4.64,"path":"./Sách quý PTBT - Self-help book/12 Quy Luật Cuộc Đời_ Thần Dược Cho Cuộc Sống Hiện Đại - Jordan B. Peterson \u0026 Bùi Cẩm Tú (dịch).pdf"},{"id":5,"title":"15 Nguyên Tắc Vàng Về Phát Triển Bản Thân","author":"John C. Maxwell","category":"Phát triển bản thân","format":"PDF","sizeMB":1.26,"path":"./Sách quý PTBT - Self-help book/15 Nguyên Tắc Vàng Về Phát Triển Bản Thân - John C. Maxwell.pdf"},{"id":6,"title":"1  Và 99  Tài Năng Và Mồ Hôi Nước Mắt","author":"John C.Maxwell","category":"Phát triển bản thân","format":"PDF","sizeMB":1.12,"path":"./Sách quý PTBT - Self-help book/1_ Và 99_ Tài Năng Và Mồ Hôi Nước Mắt - John C.Maxwell.pdf"},{"id":7,"title":"21 Nguyên Tắc Vàng Của Nghệ Thuật Lãnh Đạo","author":"John C. Maxwell","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":1.04,"path":"./Sách quý PTBT - Self-help book/21 Nguyên Tắc Vàng Của Nghệ Thuật Lãnh Đạo - John C. Maxwell.pdf"},{"id":8,"title":"29  Solution  52 Tuần Mở Rộng Mạng Lưới Kinh Doanh","author":"Ivan Minster","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":1.36,"path":"./Sách quý PTBT - Self-help book/29_ Solution_ 52 Tuần Mở Rộng Mạng Lưới Kinh Doanh - Ivan Minster.pdf"},{"id":9,"title":"32 Nguyên Tắc Căn Bản Của Cuộc Sống","author":"Dương Thu Hà","category":"Phát triển bản thân","format":"PDF","sizeMB":0.29,"path":"./Sách quý PTBT - Self-help book/32 Nguyên Tắc Căn Bản Của Cuộc Sống - Dương Thu Hà.pdf"},{"id":10,"title":"4-hour-body","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":7.57,"path":"./Sách quý PTBT - Self-help book/4-hour-body.pdf"},{"id":11,"title":"451 Độ Fahrenheit","author":"Ray Bradbury","category":"Phát triển bản thân","format":"PDF","sizeMB":1.4,"path":"./Sách quý PTBT - Self-help book/451 Độ Fahrenheit - Ray Bradbury.pdf"},{"id":12,"title":"48-nguyen-tac-chu-chot-cua-quyen-luc","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.35,"path":"./Sách quý PTBT - Self-help book/48-nguyen-tac-chu-chot-cua-quyen-luc.pdf"},{"id":13,"title":"5 Ngôn Ngữ Tình Yêu","author":"Gary Chapman","category":"Gia đình \u0026 Giao tiếp","format":"PDF","sizeMB":1.43,"path":"./Sách quý PTBT - Self-help book/5 Ngôn Ngữ Tình Yêu - Gary Chapman.pdf"},{"id":14,"title":"7 Thói Quen Hiệu Quả","author":"Stephen R. Covey","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":4.29,"path":"./Sách quý PTBT - Self-help book/7 Thói Quen Hiệu Quả - Stephen R. Covey.pdf"},{"id":15,"title":"7 Thói Quen Để Thành Đạt","author":"Stephen R. Covey","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":4.32,"path":"./Sách quý PTBT - Self-help book/7 Thói Quen Để Thành Đạt - Stephen R. Covey.pdf"},{"id":16,"title":"Ai Che Lưng Cho Bạn","author":"Keith Ferrazzi","category":"Phát triển bản thân","format":"PDF","sizeMB":2.42,"path":"./Sách quý PTBT - Self-help book/Ai Che Lưng Cho Bạn - Keith Ferrazzi.pdf"},{"id":17,"title":"Ai lay mieng pho mai cua toi","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":10.75,"path":"./Sách quý PTBT - Self-help book/Ai lay mieng pho mai cua toi.pdf"},{"id":18,"title":"Ai-cung-giao-tiep-nhung-may-nguoi-ket-noi-john-c-maxwell","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.84,"path":"./Sách quý PTBT - Self-help book/Ai-cung-giao-tiep-nhung-may-nguoi-ket-noi-john-c-maxwell.pdf"},{"id":19,"title":"AI Survival Strategy","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":18.54,"path":"./Sách quý PTBT - Self-help book/AI_Survival_Strategy.pdf"},{"id":20,"title":"Am May Ngu","author":"Thich Nhat Hanh","category":"Phát triển bản thân","format":"PDF","sizeMB":0.85,"path":"./Sách quý PTBT - Self-help book/Am May Ngu - Thich Nhat Hanh.pdf"},{"id":21,"title":"An Lạc Từng Bước Chân","author":"Thích Nhất Hạnh","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":0.55,"path":"./Sách quý PTBT - Self-help book/An Lạc Từng Bước Chân - Thích Nhất Hạnh.pdf"},{"id":22,"title":"Around the World in Eighty Days","author":"Jules Verne","category":"Phát triển bản thân","format":"PDF","sizeMB":1.26,"path":"./Sách quý PTBT - Self-help book/Around the World in Eighty Days - Jules Verne.pdf"},{"id":23,"title":"Atomic Habit Thay đổi tí hon hiệu quả bất ngờ","author":"James Clear","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":3.4,"path":"./Sách quý PTBT - Self-help book/Atomic Habit Thay đổi tí hon hiệu quả bất ngờ - James Clear.pdf"},{"id":24,"title":"Awaken Your Extraordinary Potential","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":19.55,"path":"./Sách quý PTBT - Self-help book/Awaken_Your_Extraordinary_Potential.pdf"},{"id":25,"title":"Ba-nguoi-thay-vi-dai-robin-sharma","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.13,"path":"./Sách quý PTBT - Self-help book/Ba-nguoi-thay-vi-dai-robin-sharma.pdf"},{"id":26,"title":"Bac Thay Giao Dich, Cu Thich La Ban","author":"Grant Cardone","category":"Phát triển bản thân","format":"PDF","sizeMB":2.16,"path":"./Sách quý PTBT - Self-help book/Bac Thay Giao Dich, Cu Thich La Ban - Grant Cardone.pdf"},{"id":27,"title":"Bat Dau Voi Cau Hoi Tai Sao","author":"Simon Sinek","category":"Phát triển bản thân","format":"PDF","sizeMB":5.42,"path":"./Sách quý PTBT - Self-help book/Bat Dau Voi Cau Hoi Tai Sao - Simon Sinek.pdf"},{"id":28,"title":"Be Khoa Bi mat Trieu Phu","author":"Thomas J. Stanley","category":"Phát triển bản thân","format":"PDF","sizeMB":0.84,"path":"./Sách quý PTBT - Self-help book/Be Khoa Bi mat Trieu Phu - Thomas J. Stanley.pdf"},{"id":29,"title":"Bi Mat (The Secret) - Rhonda Byrne","author":"Rhonda Byrne","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":1.3,"path":"./Sách quý PTBT - Self-help book/Bi Mat (The Secret) - Rhonda Byrne - Rhonda Byrne.pdf"},{"id":30,"title":"bi-mat-cua-nuoc-masaru-emoto","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.79,"path":"./Sách quý PTBT - Self-help book/bi-mat-cua-nuoc-masaru-emoto.pdf"},{"id":31,"title":"Binh phap Ton Tu trong kinh doanh - Becky Sheetz-Runkle","author":"Sưu tầm","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":1.23,"path":"./Sách quý PTBT - Self-help book/Binh phap Ton Tu trong kinh doanh - Becky Sheetz-Runkle.pdf"},{"id":32,"title":"Binh-phap-ton-tu","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.28,"path":"./Sách quý PTBT - Self-help book/Binh-phap-ton-tu.pdf"},{"id":33,"title":"bi mat tu duy trieu phu","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.83,"path":"./Sách quý PTBT - Self-help book/bi_mat_tu_duy_trieu_phu.pdf"},{"id":34,"title":"bi quyet hoc dau nho do","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.21,"path":"./Sách quý PTBT - Self-help book/bi_quyet_hoc_dau_nho_do.pdf"},{"id":35,"title":"Bon Mua Cuoc Song","author":"Jim Rohn","category":"Phát triển bản thân","format":"PDF","sizeMB":0.72,"path":"./Sách quý PTBT - Self-help book/Bon Mua Cuoc Song - Jim Rohn.pdf"},{"id":36,"title":"Bàn Về Binh Pháp Tôn Tử","author":"Chủ tịch Hồ Chí Minh","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":33.91,"path":"./Sách quý PTBT - Self-help book/Bàn Về Binh Pháp Tôn Tử - Chủ tịch Hồ Chí Minh.pdf"},{"id":37,"title":"Bên Rặng Tuyết Sơn","author":"Swami Amar Jyoti \u0026 Nguyên Phong","category":"Phát triển bản thân","format":"PDF","sizeMB":1.1,"path":"./Sách quý PTBT - Self-help book/Bên Rặng Tuyết Sơn - Swami Amar Jyoti \u0026 Nguyên Phong.pdf"},{"id":38,"title":"Bước Chậm Lại Giữa Thế Gian Vội Vã","author":"Hae Min","category":"Phát triển bản thân","format":"PDF","sizeMB":1.09,"path":"./Sách quý PTBT - Self-help book/Bước Chậm Lại Giữa Thế Gian Vội Vã - Hae Min.pdf"},{"id":39,"title":"Bạn Có Thể Đàm Phán Bất Cứ Điều Gì","author":"Herb Cohen","category":"Phát triển bản thân","format":"PDF","sizeMB":1.23,"path":"./Sách quý PTBT - Self-help book/Bạn Có Thể Đàm Phán Bất Cứ Điều Gì - Herb Cohen.pdf"},{"id":40,"title":"Bạn Thật Bá Đạo!","author":"Jen Sincero","category":"Phát triển bản thân","format":"PDF","sizeMB":1.27,"path":"./Sách quý PTBT - Self-help book/Bạn Thật Bá Đạo! - Jen Sincero.pdf"},{"id":41,"title":"Chicken Soup For The Soul – Tập 1","author":"Jack Canfield Và Mark Victor Hansen","category":"Phát triển bản thân","format":"PDF","sizeMB":1.3,"path":"./Sách quý PTBT - Self-help book/Chicken Soup For The Soul – Tập 1 - Jack Canfield Và Mark Victor Hansen.pdf"},{"id":42,"title":"Chicken Soup For The Soul – Tập 2","author":"Jack Canfield Và Mark Victor Hansen","category":"Phát triển bản thân","format":"PDF","sizeMB":1.14,"path":"./Sách quý PTBT - Self-help book/Chicken Soup For The Soul – Tập 2 - Jack Canfield Và Mark Victor Hansen.pdf"},{"id":43,"title":"Chicken Soup For The Soul – Tập 3","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.13,"path":"./Sách quý PTBT - Self-help book/Chicken Soup For The Soul – Tập 3.pdf"},{"id":44,"title":"Chien Thang Tro Choi Cuoc Song","author":"Adam Khoo","category":"Phát triển bản thân","format":"PDF","sizeMB":2.34,"path":"./Sách quý PTBT - Self-help book/Chien Thang Tro Choi Cuoc Song - Adam Khoo.pdf"},{"id":45,"title":"chien-thang-con-quy-trong-ban-napoleon-hill","author":"Sưu tầm","category":"Gia đình \u0026 Giao tiếp","format":"PDF","sizeMB":1.12,"path":"./Sách quý PTBT - Self-help book/chien-thang-con-quy-trong-ban-napoleon-hill.pdf"},{"id":46,"title":"chien luoc dai duong xanh","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.15,"path":"./Sách quý PTBT - Self-help book/chien_luoc_dai_duong_xanh.pdf"},{"id":47,"title":"Cho Khe Nhan Vang","author":"Cho Khe Nhan Vang (1)","category":"Phát triển bản thân","format":"PDF","sizeMB":1.99,"path":"./Sách quý PTBT - Self-help book/Cho Khe Nhan Vang - Cho Khe Nhan Vang (1).pdf"},{"id":48,"title":"Chu Nghia Khac Ky - Phong Cach Song Ban Linh Va Binh Than","author":"William B. Irvine","category":"Phát triển bản thân","format":"PDF","sizeMB":1.78,"path":"./Sách quý PTBT - Self-help book/Chu Nghia Khac Ky - Phong Cach Song Ban Linh Va Binh Than - William B. Irvine.pdf"},{"id":49,"title":"Chàng Hải Âu Kỳ Diệu","author":"Richard Bach","category":"Phát triển bản thân","format":"PDF","sizeMB":0.53,"path":"./Sách quý PTBT - Self-help book/Chàng Hải Âu Kỳ Diệu - Richard Bach.pdf"},{"id":50,"title":"Coachability Thân Tâm Trí In The AI Era","author":"Sưu tầm","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":15.7,"path":"./Sách quý PTBT - Self-help book/Coachability_Thân_Tâm_Trí_In_The_AI_Era.pdf"},{"id":51,"title":"Con Đường Chuyển Hóa","author":"Thích Nhất Hạnh","category":"Gia đình \u0026 Giao tiếp","format":"PDF","sizeMB":1.61,"path":"./Sách quý PTBT - Self-help book/Con Đường Chuyển Hóa - Thích Nhất Hạnh.pdf"},{"id":52,"title":"Con Đường Đi Đến Thành Công Bằng Sự Tử Tế","author":"Inamori Kazuo","category":"Gia đình \u0026 Giao tiếp","format":"PDF","sizeMB":4.79,"path":"./Sách quý PTBT - Self-help book/Con Đường Đi Đến Thành Công Bằng Sự Tử Tế - Inamori Kazuo.pdf"},{"id":53,"title":"cu-hich-cuon-sach-tao-nen-su-khac-biet-richard-h-thaler-cass-r-sunstein","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":2.03,"path":"./Sách quý PTBT - Self-help book/cu-hich-cuon-sach-tao-nen-su-khac-biet-richard-h-thaler-cass-r-sunstein.pdf"},{"id":54,"title":"Cá Voi Trắng (Có Ảnh Minh Họa)","author":"Herman Melville \u0026 TTNV (dịch)","category":"Phát triển bản thân","format":"PDF","sizeMB":15.74,"path":"./Sách quý PTBT - Self-help book/Cá Voi Trắng (Có Ảnh Minh Họa) - Herman Melville \u0026 TTNV (dịch).pdf"},{"id":55,"title":"Cách Sống Từ Bình Thường Trở Nên Phi Thường","author":"Inamori Kazuo","category":"Phát triển bản thân","format":"PDF","sizeMB":0.7,"path":"./Sách quý PTBT - Self-help book/Cách Sống Từ Bình Thường Trở Nên Phi Thường - Inamori Kazuo.pdf"},{"id":56,"title":"Câu Chuyện Cơ Thể Con Người  Tiến Hóa, Sức Khỏe Và Bệnh Tật","author":"Daniel E. Lieberman","category":"Gia đình \u0026 Giao tiếp","format":"PDF","sizeMB":6.05,"path":"./Sách quý PTBT - Self-help book/Câu Chuyện Cơ Thể Con Người_ Tiến Hóa, Sức Khỏe Và Bệnh Tật - Daniel E. Lieberman.pdf"},{"id":57,"title":"Câu Chuyện Dòng Sông","author":"Hermann Hesse","category":"Phát triển bản thân","format":"PDF","sizeMB":0.91,"path":"./Sách quý PTBT - Self-help book/Câu Chuyện Dòng Sông - Hermann Hesse.pdf"},{"id":58,"title":"Dam Nghi Lai","author":"Adam Grant","category":"Phát triển bản thân","format":"PDF","sizeMB":5.45,"path":"./Sách quý PTBT - Self-help book/Dam Nghi Lai - Adam Grant.pdf"},{"id":59,"title":"Dam Nghi Lon","author":"David T.Chwartz. Ph.D","category":"Phát triển bản thân","format":"PDF","sizeMB":2.85,"path":"./Sách quý PTBT - Self-help book/Dam Nghi Lon - David T.Chwartz. Ph.D.pdf"},{"id":60,"title":"Dan Dau Hay La Chet","author":"Grant Cardone","category":"Phát triển bản thân","format":"PDF","sizeMB":2.09,"path":"./Sách quý PTBT - Self-help book/Dan Dau Hay La Chet - Grant Cardone.pdf"},{"id":61,"title":"danh thuc con nguoi phi thuong trong ban","author":"Sưu tầm","category":"Gia đình \u0026 Giao tiếp","format":"PDF","sizeMB":1.24,"path":"./Sách quý PTBT - Self-help book/danh_thuc_con_nguoi_phi_thuong_trong_ban.pdf"},{"id":62,"title":"Dieu-ky-dieu-cua-thai-do-song-mac-anderson","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.3,"path":"./Sách quý PTBT - Self-help book/Dieu-ky-dieu-cua-thai-do-song-mac-anderson.pdf"},{"id":63,"title":"Donkihote-nha-quy-toc-tai-ba-xu-Mantra","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.2,"path":"./Sách quý PTBT - Self-help book/Donkihote-nha-quy-toc-tai-ba-xu-Mantra.pdf"},{"id":64,"title":"Dám Lãnh Đạo","author":"Brené Brown \u0026 Khống Mai (dịch)","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":2.65,"path":"./Sách quý PTBT - Self-help book/Dám Lãnh Đạo - Brené Brown \u0026 Khống Mai (dịch).pdf"},{"id":65,"title":"Dám Thành Công","author":"Jack Canfiel \u0026 Mark Victor Hansen","category":"Phát triển bản thân","format":"PDF","sizeMB":0.95,"path":"./Sách quý PTBT - Self-help book/Dám Thành Công - Jack Canfiel \u0026 Mark Victor Hansen.pdf"},{"id":66,"title":"Dấu Chân Trên Cát","author":"Mika Waltari","category":"Phát triển bản thân","format":"PDF","sizeMB":1.88,"path":"./Sách quý PTBT - Self-help book/Dấu Chân Trên Cát - Mika Waltari.pdf"},{"id":67,"title":"Flow  The Psychology of Optimal Experience","author":"Mihaly Csikszentmihalyi","category":"Phát triển bản thân","format":"PDF","sizeMB":2.31,"path":"./Sách quý PTBT - Self-help book/Flow_ The Psychology of Optimal Experience - Mihaly Csikszentmihalyi.pdf"},{"id":68,"title":"gay-xua-co-mot-con-bo","author":"Sưu tầm","category":"Gia đình \u0026 Giao tiếp","format":"PDF","sizeMB":0.65,"path":"./Sách quý PTBT - Self-help book/gay-xua-co-mot-con-bo.pdf"},{"id":69,"title":"giet con chim nhai","author":"Sưu tầm","category":"Gia đình \u0026 Giao tiếp","format":"PDF","sizeMB":1.21,"path":"./Sách quý PTBT - Self-help book/giet_con_chim_nhai.pdf"},{"id":70,"title":"Giải Pháp Cho Đổi Mới Và Sáng Tạo","author":"Clayton M. Christensen \u0026 Michael E. Raynor","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":2.16,"path":"./Sách quý PTBT - Self-help book/Giải Pháp Cho Đổi Mới Và Sáng Tạo - Clayton M. Christensen \u0026 Michael E. Raynor.pdf"},{"id":71,"title":"Grit - Vững tâm bền chí ắt thành công","author":"Angela Duckworth","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":2.31,"path":"./Sách quý PTBT - Self-help book/Grit - Vững tâm bền chí ắt thành công - Angela Duckworth.pdf"},{"id":72,"title":"Gã Nghiện Giày - Tự Truyện Của Nhà Sáng Lập NIKE","author":"Phil Knight","category":"Phát triển bản thân","format":"PDF","sizeMB":2.38,"path":"./Sách quý PTBT - Self-help book/Gã Nghiện Giày - Tự Truyện Của Nhà Sáng Lập NIKE - Phil Knight.pdf"},{"id":73,"title":"Hoa Sen Tren Tuyet","author":"Nguyen Phong","category":"Phát triển bản thân","format":"PDF","sizeMB":1.15,"path":"./Sách quý PTBT - Self-help book/Hoa Sen Tren Tuyet - Nguyen Phong.pdf"},{"id":74,"title":"Hoa Trôi Trên Sóng Nước","author":"Myodo Satomi","category":"Phát triển bản thân","format":"PDF","sizeMB":1.03,"path":"./Sách quý PTBT - Self-help book/Hoa Trôi Trên Sóng Nước - Myodo Satomi.pdf"},{"id":75,"title":"hoang tu be","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.5,"path":"./Sách quý PTBT - Self-help book/hoang_tu_be.pdf"},{"id":76,"title":"Homo Deus  Lược Sử Tương Lai","author":"Yuval Noah Harari","category":"Phát triển bản thân","format":"PDF","sizeMB":6.02,"path":"./Sách quý PTBT - Self-help book/Homo Deus_ Lược Sử Tương Lai - Yuval Noah Harari.pdf"},{"id":77,"title":"Hoàn Thành Mọi Việc Không Hề Khó Dành Cho Tuổi Teen","author":"Nhiều Tác Giả","category":"Phát triển bản thân","format":"PDF","sizeMB":5.26,"path":"./Sách quý PTBT - Self-help book/Hoàn Thành Mọi Việc Không Hề Khó Dành Cho Tuổi Teen - Nhiều Tác Giả.pdf"},{"id":78,"title":"Khai Phóng Thân Tâm Trí xAI","author":"Sưu tầm","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":16.82,"path":"./Sách quý PTBT - Self-help book/Khai_Phóng_Thân_Tâm_Trí_xAI.pdf"},{"id":79,"title":"khi-nguoi-ta-tu-duy","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.46,"path":"./Sách quý PTBT - Self-help book/khi-nguoi-ta-tu-duy.pdf"},{"id":80,"title":"Khoi nghiep tinh gon (1)","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.55,"path":"./Sách quý PTBT - Self-help book/Khoi nghiep tinh gon (1).pdf"},{"id":81,"title":"Khong Den Mot","author":"Peter Thiel \u0026 Blake Masters","category":"Phát triển bản thân","format":"PDF","sizeMB":3.12,"path":"./Sách quý PTBT - Self-help book/Khong Den Mot - Peter Thiel \u0026 Blake Masters.pdf"},{"id":82,"title":"Khong Diet Khong Sinh Dung So Hai","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.91,"path":"./Sách quý PTBT - Self-help book/Khong Diet Khong Sinh Dung So Hai.pdf"},{"id":83,"title":"Khám Phá Sức Mạnh Bản Thân","author":"Gillian Stokes","category":"Phát triển bản thân","format":"PDF","sizeMB":1.81,"path":"./Sách quý PTBT - Self-help book/Khám Phá Sức Mạnh Bản Thân - Gillian Stokes.pdf"},{"id":84,"title":"Khéo Ăn Nói Sẽ Có Được Thiên Hạ","author":"Trác Nhã","category":"Phát triển bản thân","format":"PDF","sizeMB":1.28,"path":"./Sách quý PTBT - Self-help book/Khéo Ăn Nói Sẽ Có Được Thiên Hạ - Trác Nhã.pdf"},{"id":85,"title":"Khả Năng Cải Thiện Nghịch Cảnh","author":"Nassim Nicholas Taleb","category":"Phát triển bản thân","format":"PDF","sizeMB":6.38,"path":"./Sách quý PTBT - Self-help book/Khả Năng Cải Thiện Nghịch Cảnh - Nassim Nicholas Taleb.pdf"},{"id":86,"title":"Kinh Tế Học Hài Hước","author":"STEVEN D. LEVITT \u0026 STEPHEN J. DUBNER","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":2.33,"path":"./Sách quý PTBT - Self-help book/Kinh Tế Học Hài Hước - STEVEN D. LEVITT \u0026 STEPHEN J. DUBNER.pdf"},{"id":87,"title":"kinh thanh ve nghe thuat ban hang","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.79,"path":"./Sách quý PTBT - Self-help book/kinh_thanh_ve_nghe_thuat_ban_hang.pdf"},{"id":88,"title":"Kiềng Ba Chân Của Sự Thành Công","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":17.69,"path":"./Sách quý PTBT - Self-help book/Kiềng_Ba_Chân_Của_Sự_Thành_Công.pdf"},{"id":89,"title":"LAM CHU BINH MINH SONG DOI XUAT CHUNG","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":56.87,"path":"./Sách quý PTBT - Self-help book/LAM CHU BINH MINH SONG DOI XUAT CHUNG.pdf"},{"id":90,"title":"Lanh Dao Luon An Sau Cung","author":"Simon Sinek","category":"Phát triển bản thân","format":"PDF","sizeMB":2.84,"path":"./Sách quý PTBT - Self-help book/Lanh Dao Luon An Sau Cung - Simon Sinek.pdf"},{"id":91,"title":"Lao Tu - Dao Duc Kinh","author":"Nguyen Hien Le","category":"Phát triển bản thân","format":"PDF","sizeMB":1.58,"path":"./Sách quý PTBT - Self-help book/Lao Tu - Dao Duc Kinh - Nguyen Hien Le.pdf"},{"id":92,"title":"luat-hap-dan-bi-mat-toi-cao","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.86,"path":"./Sách quý PTBT - Self-help book/luat-hap-dan-bi-mat-toi-cao.pdf"},{"id":93,"title":"Làm Chủ Giọng Nói Trong Đầu","author":"Blair Singer","category":"Phát triển bản thân","format":"PDF","sizeMB":46.01,"path":"./Sách quý PTBT - Self-help book/Làm Chủ Giọng Nói Trong Đầu - Blair Singer.pdf"},{"id":94,"title":"Làm chủ tư duy thay đổi vận mệnh","author":"Adam Khoo","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":5.55,"path":"./Sách quý PTBT - Self-help book/Làm chủ tư duy thay đổi vận mệnh - Adam Khoo.pdf"},{"id":95,"title":"Làm Nên 400 Điều Trường Học Vẫn Không Dạy Bạn","author":"H.N.Casson","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":2.44,"path":"./Sách quý PTBT - Self-help book/Làm Nên 400 Điều Trường Học Vẫn Không Dạy Bạn - H.N.Casson.pdf"},{"id":96,"title":"Lối Sống Tối Giản Của Người Nhật","author":"Sasaki Fumio","category":"Phát triển bản thân","format":"PDF","sizeMB":0.68,"path":"./Sách quý PTBT - Self-help book/Lối Sống Tối Giản Của Người Nhật - Sasaki Fumio.pdf"},{"id":97,"title":"Lối Sống Tối Giản Thời Công Nghệ Số","author":"Cal Newport \u0026 Khánh Trang (dịch)","category":"Phát triển bản thân","format":"PDF","sizeMB":18.09,"path":"./Sách quý PTBT - Self-help book/Lối Sống Tối Giản Thời Công Nghệ Số - Cal Newport \u0026 Khánh Trang (dịch).pdf"},{"id":98,"title":"Lợi Thế Bán Hàng","author":"Dale Carnegie","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":1.71,"path":"./Sách quý PTBT - Self-help book/Lợi Thế Bán Hàng - Dale Carnegie.pdf"},{"id":99,"title":"Marketing Phải Bán Được Hàng","author":"Donald Miller \u0026 J. J. Peterson","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":3.62,"path":"./Sách quý PTBT - Self-help book/Marketing Phải Bán Được Hàng - Donald Miller \u0026 J. J. Peterson.pdf"},{"id":100,"title":"Mastering Meaning","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":14,"path":"./Sách quý PTBT - Self-help book/Mastering_Meaning.pdf"},{"id":101,"title":"Muon An Duoc An","author":"Thich Nhat Hanh","category":"Phát triển bản thân","format":"PDF","sizeMB":1.1,"path":"./Sách quý PTBT - Self-help book/Muon An Duoc An - Thich Nhat Hanh.pdf"},{"id":102,"title":"Muon Kiep Nhan Sinh","author":"Nguyen Phong","category":"Phát triển bản thân","format":"PDF","sizeMB":3.87,"path":"./Sách quý PTBT - Self-help book/Muon Kiep Nhan Sinh - Nguyen Phong.pdf"},{"id":103,"title":"Muon Kiep Nhan Sinh 2","author":"Nguyen Phong","category":"Phát triển bản thân","format":"PDF","sizeMB":1.78,"path":"./Sách quý PTBT - Self-help book/Muon Kiep Nhan Sinh 2 - Nguyen Phong.pdf"},{"id":104,"title":"Muon Kiep Nhan Sinh 3","author":"Nguyen Phong","category":"Phát triển bản thân","format":"PDF","sizeMB":1.75,"path":"./Sách quý PTBT - Self-help book/Muon Kiep Nhan Sinh 3 - Nguyen Phong.pdf"},{"id":105,"title":"Một Tư Duy Hoàn Toàn Mới","author":"Daniel H. Pink","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":1.96,"path":"./Sách quý PTBT - Self-help book/Một Tư Duy Hoàn Toàn Mới - Daniel H. Pink.pdf"},{"id":106,"title":"Nghe Thuat Ban Hang Cua Nguoi Do Thai","author":"Yaniv Zaid","category":"Phát triển bản thân","format":"PDF","sizeMB":2,"path":"./Sách quý PTBT - Self-help book/Nghe Thuat Ban Hang Cua Nguoi Do Thai - Yaniv Zaid.pdf"},{"id":107,"title":"Nghe-thuat-tu-duy-ranh-mach","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":6.7,"path":"./Sách quý PTBT - Self-help book/Nghe-thuat-tu-duy-ranh-mach.pdf"},{"id":108,"title":"Nghệ Thuật Hạnh Phúc Trong Thế Giới Phiền Não","author":"Sưu tầm","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":3.1,"path":"./Sách quý PTBT - Self-help book/Nghệ Thuật Hạnh Phúc Trong Thế Giới Phiền Não.pdf"},{"id":109,"title":"Nghệ Thuật Lãnh Đạo Theo Nguyên Tắc","author":"Stephen R. Covey","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":2.59,"path":"./Sách quý PTBT - Self-help book/Nghệ Thuật Lãnh Đạo Theo Nguyên Tắc - Stephen R. Covey.pdf"},{"id":110,"title":"Nghệ Thuật Lắng Nghe Trong Giao Tiếp","author":"Dale Carneige \u0026 Ngân Nga (dịch)","category":"Gia đình \u0026 Giao tiếp","format":"PDF","sizeMB":46.46,"path":"./Sách quý PTBT - Self-help book/Nghệ Thuật Lắng Nghe Trong Giao Tiếp - Dale Carneige \u0026 Ngân Nga (dịch).pdf"},{"id":111,"title":"Nghệ Thuật Nói Trước Công Chúng","author":"Dale Carnegie","category":"Phát triển bản thân","format":"PDF","sizeMB":1.67,"path":"./Sách quý PTBT - Self-help book/Nghệ Thuật Nói Trước Công Chúng - Dale Carnegie.pdf"},{"id":112,"title":"Nghệ Thuật Quyến Rũ","author":"Robert Greene","category":"Phát triển bản thân","format":"PDF","sizeMB":4.02,"path":"./Sách quý PTBT - Self-help book/Nghệ Thuật Quyến Rũ - Robert Greene.pdf"},{"id":113,"title":"Nghệ Thuật Theo Đuổi Sự Tối Giản","author":"Greg McKeown","category":"Phát triển bản thân","format":"PDF","sizeMB":1.19,"path":"./Sách quý PTBT - Self-help book/Nghệ Thuật Theo Đuổi Sự Tối Giản - Greg McKeown.pdf"},{"id":114,"title":"Nghệ Thuật Tinh Tế Của Việc Đếch Thèm Quan Tâm","author":"Mark Manson","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":2.95,"path":"./Sách quý PTBT - Self-help book/Nghệ Thuật Tinh Tế Của Việc Đếch Thèm Quan Tâm - Mark Manson.pdf"},{"id":115,"title":"Ngon ngu co the","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":5.28,"path":"./Sách quý PTBT - Self-help book/Ngon ngu co the.pdf"},{"id":116,"title":"nguoi giau co nhat thanh babylon","author":"Sưu tầm","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":0.79,"path":"./Sách quý PTBT - Self-help book/nguoi_giau_co_nhat_thanh_babylon.pdf"},{"id":117,"title":"nguyen ly 80 20 bi quyet lam it duoc nhieu","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.13,"path":"./Sách quý PTBT - Self-help book/nguyen_ly_80_20_bi_quyet_lam_it_duoc_nhieu.pdf"},{"id":118,"title":"Người nam châm - Bí mật của luật hấp dẫn","author":"Jack Canfield \u0026 D.D. Watkins","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":0.99,"path":"./Sách quý PTBT - Self-help book/Người nam châm - Bí mật của luật hấp dẫn - Jack Canfield \u0026 D.D. Watkins.pdf"},{"id":119,"title":"Người Tù Thế Kỷ","author":"Nelson Mandela","category":"Phát triển bản thân","format":"PDF","sizeMB":1.84,"path":"./Sách quý PTBT - Self-help book/Người Tù Thế Kỷ - Nelson Mandela.pdf"},{"id":120,"title":"Nha Lanh Dao Khong Chuc Danh","author":"Robin Sharma","category":"Phát triển bản thân","format":"PDF","sizeMB":1.27,"path":"./Sách quý PTBT - Self-help book/Nha Lanh Dao Khong Chuc Danh - Robin Sharma.pdf"},{"id":121,"title":"nhung bac thay thanh cong","author":"Sưu tầm","category":"Gia đình \u0026 Giao tiếp","format":"PDF","sizeMB":1.34,"path":"./Sách quý PTBT - Self-help book/nhung_bac_thay_thanh_cong.pdf"},{"id":122,"title":"nhung ke xuat chung","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.78,"path":"./Sách quý PTBT - Self-help book/nhung_ke_xuat_chung.pdf"},{"id":123,"title":"nhung nguoi khon kho","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":6.29,"path":"./Sách quý PTBT - Self-help book/nhung_nguoi_khon_kho.pdf"},{"id":124,"title":"Nhà Giả Kim","author":"Paulo Coelho","category":"Phát triển bản thân","format":"PDF","sizeMB":0.68,"path":"./Sách quý PTBT - Self-help book/Nhà Giả Kim - Paulo Coelho.pdf"},{"id":125,"title":"Nhà đầu tư thông minh","author":"Benjamin Graham","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":11.93,"path":"./Sách quý PTBT - Self-help book/Nhà đầu tư thông minh - Benjamin Graham.pdf"},{"id":126,"title":"Nhân Tố Enzyme - Phương Thức Sống Lành Mạnh","author":"Hiromi Shinya","category":"Phát triển bản thân","format":"PDF","sizeMB":1.26,"path":"./Sách quý PTBT - Self-help book/Nhân Tố Enzyme - Phương Thức Sống Lành Mạnh - Hiromi Shinya.pdf"},{"id":127,"title":"Nhân Tố Enzyme - Thực Hành","author":"Hiromi Shinya","category":"Phát triển bản thân","format":"PDF","sizeMB":1.03,"path":"./Sách quý PTBT - Self-help book/Nhân Tố Enzyme - Thực Hành - Hiromi Shinya.pdf"},{"id":128,"title":"Nhân Tố Enzyme - Trẻ hóa","author":"Hiromi Shinya","category":"Phát triển bản thân","format":"PDF","sizeMB":1.02,"path":"./Sách quý PTBT - Self-help book/Nhân Tố Enzyme - Trẻ hóa - Hiromi Shinya.pdf"},{"id":129,"title":"Nhân Tố Enzyme Tập 4","author":"Hiromi Shinya","category":"Phát triển bản thân","format":"PDF","sizeMB":56.49,"path":"./Sách quý PTBT - Self-help book/Nhân Tố Enzyme Tập 4 - Hiromi Shinya.pdf"},{"id":130,"title":"Nhật ký Anne Frank","author":"Anne Frank","category":"Phát triển bản thân","format":"PDF","sizeMB":1.01,"path":"./Sách quý PTBT - Self-help book/Nhật ký Anne Frank - Anne Frank.pdf"},{"id":131,"title":"Những Câu Chuyện Cuộc Sống","author":"Nhiều tác giả","category":"Phát triển bản thân","format":"PDF","sizeMB":4.32,"path":"./Sách quý PTBT - Self-help book/Những Câu Chuyện Cuộc Sống - Nhiều tác giả.pdf"},{"id":132,"title":"Những Nguyên Tắc Thành Công","author":"Jack Canfield","category":"Phát triển bản thân","format":"PDF","sizeMB":1.55,"path":"./Sách quý PTBT - Self-help book/Những Nguyên Tắc Thành Công - Jack Canfield.pdf"},{"id":133,"title":"Những Ngày Thứ Ba Với Thầy Morrie","author":"Mitch Albom","category":"Phát triển bản thân","format":"PDF","sizeMB":0.61,"path":"./Sách quý PTBT - Self-help book/Những Ngày Thứ Ba Với Thầy Morrie - Mitch Albom.pdf"},{"id":134,"title":"Những quy luật của bản chất con người","author":"Robert Greene","category":"Gia đình \u0026 Giao tiếp","format":"PDF","sizeMB":5.91,"path":"./Sách quý PTBT - Self-help book/Những quy luật của bản chất con người - Robert Greene.pdf"},{"id":135,"title":"Những Quy Tắc Vàng của Napoleon Hill","author":"Napoleon Hill","category":"Phát triển bản thân","format":"PDF","sizeMB":1.13,"path":"./Sách quý PTBT - Self-help book/Những Quy Tắc Vàng của Napoleon Hill - Napoleon Hill.pdf"},{"id":136,"title":"Những Đòn Tâm Lý Trong Thuyết Phục","author":"Robert B. Cialdini","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":2.12,"path":"./Sách quý PTBT - Self-help book/Những Đòn Tâm Lý Trong Thuyết Phục - Robert B. Cialdini.pdf"},{"id":137,"title":"Nuôi Dạy Một Đứa Trẻ Hạnh Phúc","author":"Jessica Joelle Alexander","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":1.18,"path":"./Sách quý PTBT - Self-help book/Nuôi Dạy Một Đứa Trẻ Hạnh Phúc - Jessica Joelle Alexander.pdf"},{"id":138,"title":"Nỗi Đau Của Chàng Werther","author":"Johann Wolfgang von Goethe","category":"Phát triển bản thân","format":"PDF","sizeMB":1.06,"path":"./Sách quý PTBT - Self-help book/Nỗi Đau Của Chàng Werther - Johann Wolfgang von Goethe.pdf"},{"id":139,"title":"Phi lý trí","author":"Dan Ariely","category":"Phát triển bản thân","format":"PDF","sizeMB":1.56,"path":"./Sách quý PTBT - Self-help book/Phi lý trí - Dan Ariely.pdf"},{"id":140,"title":"Phát Triển Kỹ Năng Lãnh Đạo","author":"John C. Maxwell","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":1.06,"path":"./Sách quý PTBT - Self-help book/Phát Triển Kỹ Năng Lãnh Đạo - John C. Maxwell.pdf"},{"id":141,"title":"Phép Lạ Của Sự Tỉnh Thức","author":"Thích Nhất Hạnh","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":0.82,"path":"./Sách quý PTBT - Self-help book/Phép Lạ Của Sự Tỉnh Thức - Thích Nhất Hạnh.pdf"},{"id":142,"title":"Phương pháp học tập không giới hạn","author":"Jim Kwik","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":30.29,"path":"./Sách quý PTBT - Self-help book/Phương pháp học tập không giới hạn - Jim Kwik.pdf"},{"id":143,"title":"Phụ Nữ Điềm Tĩnh Là Người Hạnh Phúc Nhất","author":"Thiên Thai \u0026 Vi Khanh","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":4.64,"path":"./Sách quý PTBT - Self-help book/Phụ Nữ Điềm Tĩnh Là Người Hạnh Phúc Nhất - Thiên Thai \u0026 Vi Khanh.pdf"},{"id":144,"title":"Phụng Sự Để Dẫn Đầu - Tư Duy Lãnh Đạo Thế Kỷ 21","author":"James M. Strock","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":2.11,"path":"./Sách quý PTBT - Self-help book/Phụng Sự Để Dẫn Đầu - Tư Duy Lãnh Đạo Thế Kỷ 21 - James M. Strock.pdf"},{"id":145,"title":"Power vs Force","author":"David R. Hawkins","category":"Phát triển bản thân","format":"PDF","sizeMB":24.21,"path":"./Sách quý PTBT - Self-help book/Power vs Force - David R. Hawkins.pdf"},{"id":146,"title":"Quang-ganh-lo-di-va-vui-song","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.77,"path":"./Sách quý PTBT - Self-help book/Quang-ganh-lo-di-va-vui-song.pdf"},{"id":147,"title":"SachMoi.Net-Bat-tre-dong-xanh","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.55,"path":"./Sách quý PTBT - Self-help book/SachMoi.Net-Bat-tre-dong-xanh.pdf"},{"id":148,"title":"SachMoi.Net-gatsby-vi-dai","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.68,"path":"./Sách quý PTBT - Self-help book/SachMoi.Net-gatsby-vi-dai.pdf"},{"id":149,"title":"SachMoi.Net-Hieu-ve-trai-tim-minh-niem","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.78,"path":"./Sách quý PTBT - Self-help book/SachMoi.Net-Hieu-ve-trai-tim-minh-niem.pdf"},{"id":150,"title":"SachMoi.net-khoi-nghiep-voi-100-chris-guillebeau","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.81,"path":"./Sách quý PTBT - Self-help book/SachMoi.net-khoi-nghiep-voi-100-chris-guillebeau.pdf"},{"id":151,"title":"SachMoi.Net-mac-ke-no-lam-toi-di-richard-branson","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.6,"path":"./Sách quý PTBT - Self-help book/SachMoi.Net-mac-ke-no-lam-toi-di-richard-branson.pdf"},{"id":152,"title":"SachMoi.Net-Nguoi-gioi-khong-phai-la-nguoi-lam-tat-ca","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.26,"path":"./Sách quý PTBT - Self-help book/SachMoi.Net-Nguoi-gioi-khong-phai-la-nguoi-lam-tat-ca.pdf"},{"id":153,"title":"SachMoi.Net-Suc-Manh-Cua-Tinh-Lang","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.28,"path":"./Sách quý PTBT - Self-help book/SachMoi.Net-Suc-Manh-Cua-Tinh-Lang.pdf"},{"id":154,"title":"SachMoi.net-Vi-giam-doc-mot-phut","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.45,"path":"./Sách quý PTBT - Self-help book/SachMoi.net-Vi-giam-doc-mot-phut.pdf"},{"id":155,"title":"SachMoi.Net Bai-Giang-Cuoi-Cung","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.85,"path":"./Sách quý PTBT - Self-help book/SachMoi.Net_Bai-Giang-Cuoi-Cung.pdf"},{"id":156,"title":"SachMoi.net bon-thoa-uoc-don-miguel-ruiz","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.37,"path":"./Sách quý PTBT - Self-help book/SachMoi.net_bon-thoa-uoc-don-miguel-ruiz.pdf"},{"id":157,"title":"SachMoi.Net Suc-manh-cua-hien-tai","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.81,"path":"./Sách quý PTBT - Self-help book/SachMoi.Net_Suc-manh-cua-hien-tai.pdf"},{"id":158,"title":"SachMoi.Net Tram-nam-co-don","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.63,"path":"./Sách quý PTBT - Self-help book/SachMoi.Net_Tram-nam-co-don.pdf"},{"id":159,"title":"SachMoi.Net tu tot den vi dai","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":2.56,"path":"./Sách quý PTBT - Self-help book/SachMoi.Net_tu_tot_den_vi_dai.pdf"},{"id":160,"title":"Scan — The factfullness — tiếng Việt—Scan 2024-04-25 2121--compressed","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":77.5,"path":"./Sách quý PTBT - Self-help book/Scan — The factfullness — tiếng Việt—Scan 2024-04-25 2121--compressed.pdf"},{"id":161,"title":"SINH RA ĐỂ CHẠY","author":"Christopher McDougall","category":"Phát triển bản thân","format":"PDF","sizeMB":2.75,"path":"./Sách quý PTBT - Self-help book/SINH RA ĐỂ CHẠY - Christopher McDougall.pdf"},{"id":162,"title":"Suc manh cua thoi quen","author":"Charles Duhigg","category":"Phát triển bản thân","format":"PDF","sizeMB":2.01,"path":"./Sách quý PTBT - Self-help book/Suc manh cua thoi quen - Charles Duhigg.pdf"},{"id":163,"title":"Suc-Manh-Tiem-Thuc-Joseph-Murphy","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":2.37,"path":"./Sách quý PTBT - Self-help book/Suc-Manh-Tiem-Thuc-Joseph-Murphy.pdf"},{"id":164,"title":"Suy nghĩ và làm giàu","author":"Napoleon Hill","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":0.78,"path":"./Sách quý PTBT - Self-help book/Suy nghĩ và làm giàu - Napoleon Hill.pdf"},{"id":165,"title":"Suy Tưởng","author":"Marcus Aurelius Antoninus","category":"Phát triển bản thân","format":"PDF","sizeMB":2.29,"path":"./Sách quý PTBT - Self-help book/Suy Tưởng - Marcus Aurelius Antoninus.pdf"},{"id":166,"title":"Sống Cho Điều Ý Nghĩa Hơn","author":"Nick Vujicic","category":"Phát triển bản thân","format":"PDF","sizeMB":1.29,"path":"./Sách quý PTBT - Self-help book/Sống Cho Điều Ý Nghĩa Hơn - Nick Vujicic.pdf"},{"id":167,"title":"Sứ Mệnh Khởi Nghiệp","author":"MJ DeMarco \u0026 Trần Thái Sơn (dịch)","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":5.57,"path":"./Sách quý PTBT - Self-help book/Sứ Mệnh Khởi Nghiệp - MJ DeMarco \u0026 Trần Thái Sơn (dịch).pdf"},{"id":168,"title":"Sức mạnh của ngôn ngữ không lời","author":"Carol Kinsey Goman","category":"Phát triển bản thân","format":"PDF","sizeMB":3.33,"path":"./Sách quý PTBT - Self-help book/Sức mạnh của ngôn ngữ không lời - Carol Kinsey Goman.pdf"},{"id":169,"title":"Sức mạnh của ngôn từ","author":"Don Gabor \u0026 Kim Vân (Dịch)","category":"Phát triển bản thân","format":"PDF","sizeMB":1.05,"path":"./Sách quý PTBT - Self-help book/Sức mạnh của ngôn từ - Don Gabor \u0026 Kim Vân (Dịch).pdf"},{"id":170,"title":"Sức Mạnh Của Sự Tử Tế","author":"Linda Kaplan Thaler \u0026 Robin Koval","category":"Phát triển bản thân","format":"PDF","sizeMB":1.1,"path":"./Sách quý PTBT - Self-help book/Sức Mạnh Của Sự Tử Tế - Linda Kaplan Thaler \u0026 Robin Koval.pdf"},{"id":171,"title":"Sức Mạnh Của Tập Trung","author":"Jack Canfield, Mark Victor Hansen, Les Hewitt","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":2.54,"path":"./Sách quý PTBT - Self-help book/Sức Mạnh Của Tập Trung - Jack Canfield, Mark Victor Hansen, Les Hewitt.pdf"},{"id":172,"title":"Sức Mạnh Của Sự Tử Tế và Tinh Thần Bền Bỉ","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":18.21,"path":"./Sách quý PTBT - Self-help book/Sức_Mạnh_Của_Sự_Tử_Tế_và_Tinh_Thần_Bền_Bỉ.pdf"},{"id":173,"title":"Sử Thi Odyssey","author":"Homer","category":"Phát triển bản thân","format":"PDF","sizeMB":4.07,"path":"./Sách quý PTBT - Self-help book/Sử Thi Odyssey - Homer.pdf"},{"id":174,"title":"Tam Ly Hoc Thanh Cong","author":"Carol Dweck","category":"Gia đình \u0026 Giao tiếp","format":"PDF","sizeMB":2.63,"path":"./Sách quý PTBT - Self-help book/Tam Ly Hoc Thanh Cong - Carol Dweck.pdf"},{"id":175,"title":"Than khuc - La divina commedia","author":"Dante Alighieri","category":"Phát triển bản thân","format":"PDF","sizeMB":3.69,"path":"./Sách quý PTBT - Self-help book/Than khuc - La divina commedia - Dante Alighieri.pdf"},{"id":176,"title":"Than Mat - Coi Nguon Cua Hanh Phuc","author":"Osho","category":"Phát triển bản thân","format":"PDF","sizeMB":1.06,"path":"./Sách quý PTBT - Self-help book/Than Mat - Coi Nguon Cua Hanh Phuc - Osho.pdf"},{"id":177,"title":"thanh-cong-tot-dinh-brian-tracy","author":"Sưu tầm","category":"Gia đình \u0026 Giao tiếp","format":"PDF","sizeMB":0.94,"path":"./Sách quý PTBT - Self-help book/thanh-cong-tot-dinh-brian-tracy.pdf"},{"id":178,"title":"Thay Thái Độ Đổi Cuộc Đời","author":"Keith D. Harrell","category":"Phát triển bản thân","format":"PDF","sizeMB":0.66,"path":"./Sách quý PTBT - Self-help book/Thay Thái Độ Đổi Cuộc Đời - Keith D. Harrell.pdf"},{"id":179,"title":"Thay Đổi Để Thành Công","author":"Dale Carnegie","category":"Phát triển bản thân","format":"PDF","sizeMB":0.79,"path":"./Sách quý PTBT - Self-help book/Thay Đổi Để Thành Công - Dale Carnegie.pdf"},{"id":180,"title":"The Small Big - Tuyet Chieu Thuyet Phuc, Ha Guc Khach Hang","author":"Robert B. Cialdini","category":"Phát triển bản thân","format":"PDF","sizeMB":6.43,"path":"./Sách quý PTBT - Self-help book/The Small Big - Tuyet Chieu Thuyet Phuc, Ha Guc Khach Hang - Robert B. Cialdini.pdf"},{"id":181,"title":"The Art of Self-Parenting","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":20.42,"path":"./Sách quý PTBT - Self-help book/The_Art_of_Self-Parenting.pdf"},{"id":182,"title":"The Grit Formula","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":9.76,"path":"./Sách quý PTBT - Self-help book/The_Grit_Formula.pdf"},{"id":183,"title":"The Personal Legend","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":20.87,"path":"./Sách quý PTBT - Self-help book/The_Personal_Legend.pdf"},{"id":184,"title":"The Principles Playbook","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":14.64,"path":"./Sách quý PTBT - Self-help book/The_Principles_Playbook.pdf"},{"id":185,"title":"Thien Nga Den","author":"Nassim Nicolas Taleb","category":"Phát triển bản thân","format":"PDF","sizeMB":3.55,"path":"./Sách quý PTBT - Self-help book/Thien Nga Den - Nassim Nicolas Taleb.pdf"},{"id":186,"title":"Thiết Kế Giải Pháp Giá Trị","author":"Alexander Osterwalder \u0026 Yves Pignuer \u0026 Greg Bernarda \u0026 Alan Smith","category":"Phát triển bản thân","format":"PDF","sizeMB":51.45,"path":"./Sách quý PTBT - Self-help book/Thiết Kế Giải Pháp Giá Trị - Alexander Osterwalder \u0026 Yves Pignuer \u0026 Greg Bernarda \u0026 Alan Smith.pdf"},{"id":187,"title":"thoi-quen-thu-8","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":3.97,"path":"./Sách quý PTBT - Self-help book/thoi-quen-thu-8.pdf"},{"id":188,"title":"thuat quan ly thoi gian","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.43,"path":"./Sách quý PTBT - Self-help book/thuat_quan_ly_thoi_gian.pdf"},{"id":189,"title":"Thuc-tinh-muc-dich-song-eckhart-tolle","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.53,"path":"./Sách quý PTBT - Self-help book/Thuc-tinh-muc-dich-song-eckhart-tolle.pdf"},{"id":190,"title":"Thuật lãnh đạo từ vị tu sĩ bán chiếc Ferrari","author":"Robin Sharma","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":2.1,"path":"./Sách quý PTBT - Self-help book/Thuật lãnh đạo từ vị tu sĩ bán chiếc Ferrari - Robin Sharma.pdf"},{"id":191,"title":"Thái Độ Quyết Định Thành Công","author":"Wayne Cordeiro","category":"Phát triển bản thân","format":"PDF","sizeMB":0.73,"path":"./Sách quý PTBT - Self-help book/Thái Độ Quyết Định Thành Công - Wayne Cordeiro.pdf"},{"id":192,"title":"Thôi miên bằng ngôn từ","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":10.13,"path":"./Sách quý PTBT - Self-help book/Thôi miên bằng ngôn từ.pdf"},{"id":193,"title":"Thư Gửi Steve Jobs","author":"Mark Milian","category":"Phát triển bản thân","format":"PDF","sizeMB":0.94,"path":"./Sách quý PTBT - Self-help book/Thư Gửi Steve Jobs - Mark Milian.pdf"},{"id":194,"title":"Thế giới mới tươi đẹp","author":"Aldous Huxley","category":"Phát triển bản thân","format":"PDF","sizeMB":1.93,"path":"./Sách quý PTBT - Self-help book/Thế giới mới tươi đẹp - Aldous Huxley.pdf"},{"id":195,"title":"Thế giới phẳng","author":"Thomas L. Friedman","category":"Phát triển bản thân","format":"PDF","sizeMB":2.08,"path":"./Sách quý PTBT - Self-help book/Thế giới phẳng - Thomas L. Friedman.pdf"},{"id":196,"title":"tieu su steve jobs","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":2.8,"path":"./Sách quý PTBT - Self-help book/tieu_su_steve_jobs.pdf"},{"id":197,"title":"Tin Tôi Đi, Tôi Đang Nói Dối Đấy!","author":"Ryan Holiday","category":"Phát triển bản thân","format":"PDF","sizeMB":2.07,"path":"./Sách quý PTBT - Self-help book/Tin Tôi Đi, Tôi Đang Nói Dối Đấy! - Ryan Holiday.pdf"},{"id":198,"title":"Toi-tai-gioi--ban-cung-the","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":3.86,"path":"./Sách quý PTBT - Self-help book/Toi-tai-gioi--ban-cung-the.pdf"},{"id":199,"title":"tri tue dam dong vi sao da so thong minh hon thieu so","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.21,"path":"./Sách quý PTBT - Self-help book/tri_tue_dam_dong_vi_sao_da_so_thong_minh_hon_thieu_so.pdf"},{"id":200,"title":"tri tue xuc cam","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.39,"path":"./Sách quý PTBT - Self-help book/tri_tue_xuc_cam.pdf"},{"id":201,"title":"Triết Lý Cuộc Đời","author":"Jim Rohn","category":"Phát triển bản thân","format":"PDF","sizeMB":1.02,"path":"./Sách quý PTBT - Self-help book/Triết Lý Cuộc Đời - Jim Rohn.pdf"},{"id":202,"title":"Trong chớp mắt","author":"Malcoml Gladwell","category":"Phát triển bản thân","format":"PDF","sizeMB":0.97,"path":"./Sách quý PTBT - Self-help book/Trong chớp mắt - Malcoml Gladwell.pdf"},{"id":203,"title":"Truyện ngắn đặc sắc của tác giả được giải thưởng Nobel","author":"Nhiều tác giả","category":"Phát triển bản thân","format":"PDF","sizeMB":2.26,"path":"./Sách quý PTBT - Self-help book/Truyện ngắn đặc sắc của tác giả được giải thưởng Nobel - Nhiều tác giả.pdf"},{"id":204,"title":"Trí tuệ xúc cảm","author":"Daniel Goleman","category":"Phát triển bản thân","format":"PDF","sizeMB":1.65,"path":"./Sách quý PTBT - Self-help book/Trí tuệ xúc cảm - Daniel Goleman.pdf"},{"id":205,"title":"Trường Ca Achilles","author":"Madeline Miller","category":"Phát triển bản thân","format":"PDF","sizeMB":2.19,"path":"./Sách quý PTBT - Self-help book/Trường Ca Achilles - Madeline Miller.pdf"},{"id":206,"title":"Trại Súc Vật","author":"George Orwell \u0026 Phạm Minh Ngọc (dịch)","category":"Phát triển bản thân","format":"PDF","sizeMB":0.56,"path":"./Sách quý PTBT - Self-help book/Trại Súc Vật - George Orwell \u0026 Phạm Minh Ngọc (dịch).pdf"},{"id":207,"title":"Trở Về Không","author":"Joe Vitale \u0026 Tường Linh (dịch)","category":"Phát triển bản thân","format":"PDF","sizeMB":68.66,"path":"./Sách quý PTBT - Self-help book/Trở Về Không - Joe Vitale \u0026 Tường Linh (dịch).pdf"},{"id":208,"title":"Tu Duy Nguoc Dich Chuyen The Gioi","author":"Adam Grant","category":"Phát triển bản thân","format":"PDF","sizeMB":2.39,"path":"./Sách quý PTBT - Self-help book/Tu Duy Nguoc Dich Chuyen The Gioi - Adam Grant.pdf"},{"id":209,"title":"Tu duy nhanh va cham","author":"Daniel Kehlmann","category":"Phát triển bản thân","format":"PDF","sizeMB":1.93,"path":"./Sách quý PTBT - Self-help book/Tu duy nhanh va cham - Daniel Kehlmann.pdf"},{"id":210,"title":"Tuần Làm Việc 4 Giờ","author":"Timothy Ferriss","category":"Phát triển bản thân","format":"PDF","sizeMB":2,"path":"./Sách quý PTBT - Self-help book/Tuần Làm Việc 4 Giờ - Timothy Ferriss.pdf"},{"id":211,"title":"ty phu ban giay","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.43,"path":"./Sách quý PTBT - Self-help book/ty_phu_ban_giay.pdf"},{"id":212,"title":"T And G","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":0.97,"path":"./Sách quý PTBT - Self-help book/T_And_G.pdf"},{"id":213,"title":"Tâm Lý Học Giải Mã Hành Vi","author":"Morgan Housel \u0026 Hoàng Thị Minh Phúc (dịch)","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":5.49,"path":"./Sách quý PTBT - Self-help book/Tâm Lý Học Giải Mã Hành Vi - Morgan Housel \u0026 Hoàng Thị Minh Phúc (dịch).pdf"},{"id":214,"title":"Tôn Tử Binh Pháp - Thi-Đạt-Chí","author":"Sưu tầm","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":0.81,"path":"./Sách quý PTBT - Self-help book/Tôn Tử Binh Pháp - Thi-Đạt-Chí.pdf"},{"id":215,"title":"Tôn Tử Binh Pháp - Tinh Tuyển Nghệ Thuật Thương Trường","author":"Phùng Hiếu","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":2.08,"path":"./Sách quý PTBT - Self-help book/Tôn Tử Binh Pháp - Tinh Tuyển Nghệ Thuật Thương Trường - Phùng Hiếu.pdf"},{"id":216,"title":"Tĩnh Lặng","author":"Thích Nhất Hạnh","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":0.93,"path":"./Sách quý PTBT - Self-help book/Tĩnh Lặng - Thích Nhất Hạnh.pdf"},{"id":217,"title":"Tư duy nhanh và chậm","author":"Daniel Kehlmann","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":2.08,"path":"./Sách quý PTBT - Self-help book/Tư duy nhanh và chậm - Daniel Kehlmann.pdf"},{"id":218,"title":"Tư Duy Tích Cực Thay Đổi Cuộc Sống","author":"Trần Đình Hoành","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":8.53,"path":"./Sách quý PTBT - Self-help book/Tư Duy Tích Cực Thay Đổi Cuộc Sống - Trần Đình Hoành.pdf"},{"id":219,"title":"Tư Duy Tích Cực Tạo Thành Công","author":"Napoleon Hill","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":2.41,"path":"./Sách quý PTBT - Self-help book/Tư Duy Tích Cực Tạo Thành Công - Napoleon Hill.pdf"},{"id":220,"title":"Tư Duy Tích Cực Đánh Thức Tiềm Năng","author":"Brian Tracy","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":0.97,"path":"./Sách quý PTBT - Self-help book/Tư Duy Tích Cực Đánh Thức Tiềm Năng - Brian Tracy.pdf"},{"id":221,"title":"Tư Duy Tích Cực – Bạn Chính Là Những Gì Bạn Nghĩ!","author":"Trish Summerfield \u0026 Frederic Labarthe \u0026 Anthony Strano","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":1.2,"path":"./Sách quý PTBT - Self-help book/Tư Duy Tích Cực – Bạn Chính Là Những Gì Bạn Nghĩ! - Trish Summerfield \u0026 Frederic Labarthe \u0026 Anthony Strano.pdf"},{"id":222,"title":"Tư Duy Vượt Giới Hạn","author":"Andy Andrews","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":1.59,"path":"./Sách quý PTBT - Self-help book/Tư Duy Vượt Giới Hạn - Andy Andrews.pdf"},{"id":223,"title":"Tất Cả Đều Là Chuyện Nhỏ","author":"Richard Carlson","category":"Phát triển bản thân","format":"PDF","sizeMB":0.46,"path":"./Sách quý PTBT - Self-help book/Tất Cả Đều Là Chuyện Nhỏ - Richard Carlson.pdf"},{"id":224,"title":"Tội ác và trừng phạt","author":"Fyodor Dostoevsky","category":"Phát triển bản thân","format":"PDF","sizeMB":3.75,"path":"./Sách quý PTBT - Self-help book/Tội ác và trừng phạt - Fyodor Dostoevsky.pdf"},{"id":225,"title":"Tử Huyệt Cảm Xúc","author":"Roy Garn","category":"Phát triển bản thân","format":"PDF","sizeMB":1.36,"path":"./Sách quý PTBT - Self-help book/Tử Huyệt Cảm Xúc - Roy Garn.pdf"},{"id":226,"title":"Tự Thú của Ông Bố Tuyệt Vời Nhất Thế Giới","author":"Dave Engledow","category":"Phát triển bản thân","format":"PDF","sizeMB":11.4,"path":"./Sách quý PTBT - Self-help book/Tự Thú của Ông Bố Tuyệt Vời Nhất Thế Giới - Dave Engledow.pdf"},{"id":227,"title":"Tự Truyện Benjamin Franklin","author":"Benjamin Franklin","category":"Phát triển bản thân","format":"PDF","sizeMB":0.87,"path":"./Sách quý PTBT - Self-help book/Tự Truyện Benjamin Franklin - Benjamin Franklin.pdf"},{"id":228,"title":"vi-dai-do-lua-chon","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":3.68,"path":"./Sách quý PTBT - Self-help book/vi-dai-do-lua-chon.pdf"},{"id":229,"title":"Vuot Bay Cam Xuc","author":"Susan David","category":"Phát triển bản thân","format":"PDF","sizeMB":1.8,"path":"./Sách quý PTBT - Self-help book/Vuot Bay Cam Xuc - Susan David.pdf"},{"id":230,"title":"Vượt Qua Bản Ngã","author":"Ryan Holiday \u0026 Phí Thị Mai (dịch)","category":"Phát triển bản thân","format":"PDF","sizeMB":12.27,"path":"./Sách quý PTBT - Self-help book/Vượt Qua Bản Ngã - Ryan Holiday \u0026 Phí Thị Mai (dịch).pdf"},{"id":231,"title":"Vị tu sĩ bán chiếc Ferrari","author":"Robin Sharma","category":"Phát triển bản thân","format":"PDF","sizeMB":1.46,"path":"./Sách quý PTBT - Self-help book/Vị tu sĩ bán chiếc Ferrari - Robin Sharma.pdf"},{"id":232,"title":"Xay Dung De Truong Ton","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":1.65,"path":"./Sách quý PTBT - Self-help book/Xay Dung De Truong Ton.pdf"},{"id":233,"title":"Ông Già Và Biển Cả","author":"Ernest Hemingway","category":"Phát triển bản thân","format":"PDF","sizeMB":0.53,"path":"./Sách quý PTBT - Self-help book/Ông Già Và Biển Cả - Ernest Hemingway.pdf"},{"id":234,"title":"Đi Tìm Lẽ Sống","author":"Viktor E. Frankl","category":"Phát triển bản thân","format":"PDF","sizeMB":1.31,"path":"./Sách quý PTBT - Self-help book/Đi Tìm Lẽ Sống - Viktor E. Frankl.pdf"},{"id":235,"title":"Điều Khiển Tâm Lý Học","author":"Maxwell Maltz [Tóm tắt]","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":0.15,"path":"./Sách quý PTBT - Self-help book/Điều Khiển Tâm Lý Học - Maxwell Maltz [Tóm tắt].pdf"},{"id":236,"title":"Điều Nhỏ Nhặt Tạo Nên Số Phận","author":"Andy Andrews","category":"Phát triển bản thân","format":"PDF","sizeMB":0.93,"path":"./Sách quý PTBT - Self-help book/Điều Nhỏ Nhặt Tạo Nên Số Phận - Andy Andrews.pdf"},{"id":237,"title":"Điều Ý Nghĩa Nhất Trong Từng Khoảnh Khắc Cuộc Đời","author":"Gary Keller \u0026 Jay Papasan","category":"Phát triển bản thân","format":"PDF","sizeMB":4.07,"path":"./Sách quý PTBT - Self-help book/Điều Ý Nghĩa Nhất Trong Từng Khoảnh Khắc Cuộc Đời - Gary Keller \u0026 Jay Papasan.pdf"},{"id":238,"title":"Điểm Bùng Phát","author":"Malcolm Gladwell","category":"Phát triển bản thân","format":"PDF","sizeMB":2.12,"path":"./Sách quý PTBT - Self-help book/Điểm Bùng Phát - Malcolm Gladwell.pdf"},{"id":239,"title":"Đàn Ông Đến Từ Sao Hỏa, Đàn Bà Đến Từ Sao Kim","author":"John Gray","category":"Phát triển bản thân","format":"PDF","sizeMB":1.79,"path":"./Sách quý PTBT - Self-help book/Đàn Ông Đến Từ Sao Hỏa, Đàn Bà Đến Từ Sao Kim - John Gray.pdf"},{"id":240,"title":"Đánh thức nguồn năng lực vô hạn","author":"Anthony Robbins","category":"Phát triển bản thân","format":"PDF","sizeMB":1.95,"path":"./Sách quý PTBT - Self-help book/Đánh thức nguồn năng lực vô hạn - Anthony Robbins.pdf"},{"id":241,"title":"Đường Mây Trên Đất Hoa","author":"Hòa Thượng Hư Vân","category":"Phát triển bản thân","format":"PDF","sizeMB":1.64,"path":"./Sách quý PTBT - Self-help book/Đường Mây Trên Đất Hoa - Hòa Thượng Hư Vân.pdf"},{"id":242,"title":"Đường xưa mây trắng","author":"Thích Nhất Hạnh","category":"Phát triển bản thân","format":"PDF","sizeMB":5.57,"path":"./Sách quý PTBT - Self-help book/Đường xưa mây trắng - Thích Nhất Hạnh.pdf"},{"id":243,"title":"Đường Đến Thành Công","author":"Napoleon Hill \u0026 First News (dịch)","category":"Phát triển bản thân","format":"PDF","sizeMB":81.16,"path":"./Sách quý PTBT - Self-help book/Đường Đến Thành Công - Napoleon Hill \u0026 First News (dịch).pdf"},{"id":244,"title":"Được Học","author":"Tara Westover","category":"Tư duy \u0026 Thói quen","format":"PDF","sizeMB":1.9,"path":"./Sách quý PTBT - Self-help book/Được Học - Tara Westover.pdf"},{"id":245,"title":"Đắc Nhân Tâm","author":"Dale Carnegie","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":1.15,"path":"./Sách quý PTBT - Self-help book/Đắc Nhân Tâm - Dale Carnegie.pdf"},{"id":246,"title":"Để Trở Thành Người Bán Hàng Xuất Sắc","author":"Jeffrey J. Fox","category":"Kinh doanh \u0026 Lãnh đạo","format":"PDF","sizeMB":5.91,"path":"./Sách quý PTBT - Self-help book/Để Trở Thành Người Bán Hàng Xuất Sắc - Jeffrey J. Fox.pdf"},{"id":247,"title":"Đồng Tiền Hạnh Phúc","author":"Ken Honda","category":"Tâm hồn \u0026 Thiền","format":"PDF","sizeMB":0.91,"path":"./Sách quý PTBT - Self-help book/Đồng Tiền Hạnh Phúc - Ken Honda.pdf"},{"id":248,"title":"Động Lực 3.0","author":"Daniel H. Pink","category":"Phát triển bản thân","format":"PDF","sizeMB":2.36,"path":"./Sách quý PTBT - Self-help book/Động Lực 3.0 - Daniel H. Pink.pdf"},{"id":249,"title":"Đời ngắn đừng ngủ dài","author":"Robin Sharma","category":"Phát triển bản thân","format":"PDF","sizeMB":1.08,"path":"./Sách quý PTBT - Self-help book/Đời ngắn đừng ngủ dài - Robin Sharma.pdf"},{"id":250,"title":"Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 1","author":"Andrew Matthews (1)","category":"Phát triển bản thân","format":"PDF","sizeMB":0.53,"path":"./Sách quý PTBT - Self-help book/Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 1 - Andrew Matthews (1).pdf"},{"id":251,"title":"Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 1","author":"Andrew Matthews","category":"Phát triển bản thân","format":"PDF","sizeMB":0.53,"path":"./Sách quý PTBT - Self-help book/Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 1 - Andrew Matthews.pdf"},{"id":252,"title":"Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 2","author":"Andrew Matthews","category":"Phát triển bản thân","format":"PDF","sizeMB":15.73,"path":"./Sách quý PTBT - Self-help book/Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 2 - Andrew Matthews.pdf"},{"id":253,"title":"Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 3","author":"Andrew Matthews","category":"Phát triển bản thân","format":"PDF","sizeMB":10.78,"path":"./Sách quý PTBT - Self-help book/Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 3 - Andrew Matthews.pdf"},{"id":254,"title":"Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 4","author":"Andrew Matthews","category":"Phát triển bản thân","format":"PDF","sizeMB":13.38,"path":"./Sách quý PTBT - Self-help book/Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 4 - Andrew Matthews.pdf"},{"id":255,"title":"Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 5","author":"Andrew Matthews (1)","category":"Phát triển bản thân","format":"PDF","sizeMB":1.06,"path":"./Sách quý PTBT - Self-help book/Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 5 - Andrew Matthews (1).pdf"},{"id":256,"title":"Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 5","author":"Andrew Matthews","category":"Phát triển bản thân","format":"PDF","sizeMB":1.06,"path":"./Sách quý PTBT - Self-help book/Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 5 - Andrew Matthews.pdf"},{"id":257,"title":"Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 6","author":"Andrew Matthews (1)","category":"Phát triển bản thân","format":"PDF","sizeMB":1.21,"path":"./Sách quý PTBT - Self-help book/Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 6 - Andrew Matthews (1).pdf"},{"id":258,"title":"Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 6","author":"Andrew Matthews","category":"Phát triển bản thân","format":"PDF","sizeMB":1.21,"path":"./Sách quý PTBT - Self-help book/Đời Thay Đổi Khi Chúng Ta Thay Đổi Tập 6 - Andrew Matthews.pdf"},{"id":259,"title":"Đừng bao giờ đi ăn một mình","author":"Keith Ferrazzi","category":"Phát triển bản thân","format":"PDF","sizeMB":2.62,"path":"./Sách quý PTBT - Self-help book/Đừng bao giờ đi ăn một mình - Keith Ferrazzi.pdf"},{"id":260,"title":"Đừng làm việc chăm chỉ hãy làm việc thông minh","author":"Sưu tầm","category":"Phát triển bản thân","format":"PDF","sizeMB":3.56,"path":"./Sách quý PTBT - Self-help book/Đừng làm việc chăm chỉ hãy làm việc thông minh.pdf"},{"id":261,"title":"12 Rules for Life - Jordan B. Peterson","author":"12 Quy Luật Cuộc Đời","category":"Tiếng Anh","format":"PDF","sizeMB":3.38,"path":"./Sách quý PTBT - Self-help book/English Version/12 Rules for Life - Jordan B. Peterson - 12 Quy Luật Cuộc Đời.pdf"},{"id":262,"title":"231854443-Quiet-The-Power-of-Introverts","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":3.33,"path":"./Sách quý PTBT - Self-help book/English Version/231854443-Quiet-The-Power-of-Introverts.pdf"},{"id":263,"title":"253000333-Miracle-Morning-Hal-Elrod","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":1.06,"path":"./Sách quý PTBT - Self-help book/English Version/253000333-Miracle-Morning-Hal-Elrod.pdf"},{"id":264,"title":"311107338-The-Magic-of-Thinking-Big-David-J-Schwartz","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":12.03,"path":"./Sách quý PTBT - Self-help book/English Version/311107338-The-Magic-of-Thinking-Big-David-J-Schwartz.pdf"},{"id":265,"title":"402184428-Mindset-The-New-Psychology-of-Success-PDFDrive-com-pdf","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":1.06,"path":"./Sách quý PTBT - Self-help book/English Version/402184428-Mindset-The-New-Psychology-of-Success-PDFDrive-com-pdf.pdf"},{"id":266,"title":"520317553-You-Can-Heal-Your-Life-Louise-L-Hay","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":15.48,"path":"./Sách quý PTBT - Self-help book/English Version/520317553-You-Can-Heal-Your-Life-Louise-L-Hay.pdf"},{"id":267,"title":"523384944-The-Tipping-Point-Malcolm-Gladwell","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":1.55,"path":"./Sách quý PTBT - Self-help book/English Version/523384944-The-Tipping-Point-Malcolm-Gladwell.pdf"},{"id":268,"title":"540902969-The-Power-of-Positive-Thinking","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":1.16,"path":"./Sách quý PTBT - Self-help book/English Version/540902969-The-Power-of-Positive-Thinking.pdf"},{"id":269,"title":"579959560-Thinking-Fast-and-Slow-Cover-Baru-Daniel-Kahneman-z-lib-org","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":4.3,"path":"./Sách quý PTBT - Self-help book/English Version/579959560-Thinking-Fast-and-Slow-Cover-Baru-Daniel-Kahneman-z-lib-org.pdf"},{"id":270,"title":"661358511-Outliers","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":13.59,"path":"./Sách quý PTBT - Self-help book/English Version/661358511-Outliers.pdf"},{"id":271,"title":"7 Habits of Highly Effective People - 7 Thói Quen Để Thành Đạt","author":"Stephen R. Covey","category":"Tiếng Anh","format":"PDF","sizeMB":4.41,"path":"./Sách quý PTBT - Self-help book/English Version/7 Habits of Highly Effective People - 7 Thói Quen Để Thành Đạt - Stephen R. Covey.pdf"},{"id":272,"title":"716318915-daring-greatly","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":1.14,"path":"./Sách quý PTBT - Self-help book/English Version/716318915-daring-greatly.pdf"},{"id":273,"title":"755230685-Pink-Daniel-H-Drive-the-Surprising-Truth-About-What-Motivates-Us-2010-2011-Penguin-Group-US","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":5.12,"path":"./Sách quý PTBT - Self-help book/English Version/755230685-Pink-Daniel-H-Drive-the-Surprising-Truth-About-What-Motivates-Us-2010-2011-Penguin-Group-US.pdf"},{"id":274,"title":"807517801-Essentialism-The-Disciplined-Pursuit-of-Less","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":1.75,"path":"./Sách quý PTBT - Self-help book/English Version/807517801-Essentialism-The-Disciplined-Pursuit-of-Less.pdf"},{"id":275,"title":"A Random Walk Down Wall Street - Burton Malkiel","author":"Bước Đi Ngẫu Nhiên Trên Phố Wall","category":"Tiếng Anh","format":"PDF","sizeMB":20.84,"path":"./Sách quý PTBT - Self-help book/English Version/A Random Walk Down Wall Street - Burton Malkiel - Bước Đi Ngẫu Nhiên Trên Phố Wall.pdf"},{"id":276,"title":"Atomic habits - Thay Đổi Tí Hon, Hiệu Quả Bất Ngờ","author":"James Clear","category":"Tiếng Anh","format":"PDF","sizeMB":4.87,"path":"./Sách quý PTBT - Self-help book/English Version/Atomic habits - Thay Đổi Tí Hon, Hiệu Quả Bất Ngờ - James Clear.pdf"},{"id":277,"title":"Awaken the Giant Within - Tony Robbins","author":"Đánh Thức Con Người Phi Thường Trong Bạn","category":"Tiếng Anh","format":"PDF","sizeMB":1.58,"path":"./Sách quý PTBT - Self-help book/English Version/Awaken the Giant Within - Tony Robbins - Đánh Thức Con Người Phi Thường Trong Bạn.pdf"},{"id":278,"title":"Awaken the Giant Within - Đánh Thức Con Người Phi Thường Trong Bạn","author":"Anthony Robbins","category":"Tiếng Anh","format":"PDF","sizeMB":1.57,"path":"./Sách quý PTBT - Self-help book/English Version/Awaken the Giant Within - Đánh Thức Con Người Phi Thường Trong Bạn - Anthony Robbins.pdf"},{"id":279,"title":"Big Magic - Elizabeth Gilbert","author":"Cuộc Sống Mầu Nhiệm","category":"Tiếng Anh","format":"PDF","sizeMB":4.43,"path":"./Sách quý PTBT - Self-help book/English Version/Big Magic - Elizabeth Gilbert - Cuộc Sống Mầu Nhiệm.pdf"},{"id":280,"title":"Blink - Malcolm Gladwell","author":"Trong Chớp Mắt","category":"Tiếng Anh","format":"PDF","sizeMB":1.02,"path":"./Sách quý PTBT - Self-help book/English Version/Blink - Malcolm Gladwell - Trong Chớp Mắt.pdf"},{"id":281,"title":"Can t Hurt Me - Không Thể Tổn Thương Tôi","author":"David Goggins","category":"Tiếng Anh","format":"PDF","sizeMB":2.81,"path":"./Sách quý PTBT - Self-help book/English Version/Can_t Hurt Me - Không Thể Tổn Thương Tôi - David Goggins.pdf"},{"id":282,"title":"Dare to Lead - Brené Brown","author":"Dám Lãnh Đạo","category":"Tiếng Anh","format":"PDF","sizeMB":6.1,"path":"./Sách quý PTBT - Self-help book/English Version/Dare to Lead - Brené Brown - Dám Lãnh Đạo.pdf"},{"id":283,"title":"Daring Greatly - Sự Liều Lĩnh Vĩ Đại","author":"Brené Brown","category":"Tiếng Anh","format":"PDF","sizeMB":2.81,"path":"./Sách quý PTBT - Self-help book/English Version/Daring Greatly - Sự Liều Lĩnh Vĩ Đại - Brené Brown.pdf"},{"id":284,"title":"David and Goliath - Malcolm Gladwell","author":"David Và Goliath","category":"Tiếng Anh","format":"PDF","sizeMB":2.39,"path":"./Sách quý PTBT - Self-help book/English Version/David and Goliath - Malcolm Gladwell - David Và Goliath.pdf"},{"id":285,"title":"Deep Work - Làm Việc Sâu","author":"Cal Newport","category":"Tiếng Anh","format":"PDF","sizeMB":1.52,"path":"./Sách quý PTBT - Self-help book/English Version/Deep Work - Làm Việc Sâu - Cal Newport.pdf"},{"id":286,"title":"Designing Your Life - Bill Burnett \u0026 Dave Evans","author":"Thiết Kế Cuộc Đời Đáng Sống","category":"Tiếng Anh","format":"PDF","sizeMB":1.39,"path":"./Sách quý PTBT - Self-help book/English Version/Designing Your Life - Bill Burnett \u0026 Dave Evans - Thiết Kế Cuộc Đời Đáng Sống.pdf"},{"id":287,"title":"Drive The Surprising Truth About What Motivates Us - Daniel H. Pink","author":"Động Lực Chèo Lái Hành Vi","category":"Tiếng Anh","format":"PDF","sizeMB":0.8,"path":"./Sách quý PTBT - Self-help book/English Version/Drive The Surprising Truth About What Motivates Us - Daniel H. Pink - Động Lực Chèo Lái Hành Vi.pdf"},{"id":288,"title":"Eat That Frog! - Để Hiệu Quả Trong Công Việc (Ăn Ngay Con Ếch Đó)","author":"Brian Tracy","category":"Tiếng Anh","format":"PDF","sizeMB":1.29,"path":"./Sách quý PTBT - Self-help book/English Version/Eat That Frog! - Để Hiệu Quả Trong Công Việc (Ăn Ngay Con Ếch Đó) - Brian Tracy.pdf"},{"id":289,"title":"Ego Is the Enemy - Ryan Holiday","author":"Kẻ Thù Là Cái Tôi","category":"Tiếng Anh","format":"PDF","sizeMB":2.36,"path":"./Sách quý PTBT - Self-help book/English Version/Ego Is the Enemy - Ryan Holiday - Kẻ Thù Là Cái Tôi.pdf"},{"id":290,"title":"Emotional Intelligence - Trí Tuệ Xúc Cảm","author":"Daniel Goleman","category":"Tiếng Anh","format":"PDF","sizeMB":1.83,"path":"./Sách quý PTBT - Self-help book/English Version/Emotional Intelligence - Trí Tuệ Xúc Cảm - Daniel Goleman.pdf"},{"id":291,"title":"Essentialism The Disciplined Pursuit of Less - Chủ Nghĩa Tối Giản","author":"Greg McKeown","category":"Tiếng Anh","format":"PDF","sizeMB":1.75,"path":"./Sách quý PTBT - Self-help book/English Version/Essentialism The Disciplined Pursuit of Less - Chủ Nghĩa Tối Giản - Greg McKeown.pdf"},{"id":292,"title":"Extreme Ownership - Làm Chủ Tuyệt Đối","author":"Jocko Willink \u0026 Leif Babin","category":"Tiếng Anh","format":"PDF","sizeMB":2.49,"path":"./Sách quý PTBT - Self-help book/English Version/Extreme Ownership - Làm Chủ Tuyệt Đối - Jocko Willink \u0026 Leif Babin.pdf"},{"id":293,"title":"Feeling Good - David D. Burns","author":"Cảm Giác Tốt Hơn","category":"Tiếng Anh","format":"PDF","sizeMB":1.9,"path":"./Sách quý PTBT - Self-help book/English Version/Feeling Good - David D. Burns - Cảm Giác Tốt Hơn.pdf"},{"id":294,"title":"Flourish - Martin E. P. Seligman","author":"Khởi Sắc","category":"Tiếng Anh","format":"PDF","sizeMB":1.86,"path":"./Sách quý PTBT - Self-help book/English Version/Flourish - Martin E. P. Seligman - Khởi Sắc.pdf"},{"id":295,"title":"Flow The Psychology of Optimal Experience - Mihaly Csikszentmihalyi","author":"Flow Dòng Chảy","category":"Tiếng Anh","format":"PDF","sizeMB":1.48,"path":"./Sách quý PTBT - Self-help book/English Version/Flow The Psychology of Optimal Experience - Mihaly Csikszentmihalyi - Flow Dòng Chảy.pdf"},{"id":296,"title":"Give and Take - Adam Grant","author":"Cho Và Nhận","category":"Tiếng Anh","format":"PDF","sizeMB":2.02,"path":"./Sách quý PTBT - Self-help book/English Version/Give and Take - Adam Grant - Cho Và Nhận.pdf"},{"id":297,"title":"Good to Great - Jim Collins","author":"Từ Tốt Đến Vĩ Đại","category":"Tiếng Anh","format":"PDF","sizeMB":4.9,"path":"./Sách quý PTBT - Self-help book/English Version/Good to Great - Jim Collins - Từ Tốt Đến Vĩ Đại.pdf"},{"id":298,"title":"Grit - Angela Duckworth","author":"Kiên Trì","category":"Tiếng Anh","format":"PDF","sizeMB":3.76,"path":"./Sách quý PTBT - Self-help book/English Version/Grit - Angela Duckworth - Kiên Trì.pdf"},{"id":299,"title":"grit-the-power-of-passion-and-perseverance-angela-lee-duckworth-pdf-free","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":0.21,"path":"./Sách quý PTBT - Self-help book/English Version/grit-the-power-of-passion-and-perseverance-angela-lee-duckworth-pdf-free.pdf"},{"id":300,"title":"Hero - Rhonda Byrne","author":"Người Hùng","category":"Tiếng Anh","format":"PDF","sizeMB":4.37,"path":"./Sách quý PTBT - Self-help book/English Version/Hero - Rhonda Byrne - Người Hùng.pdf"},{"id":301,"title":"How To Win Friends And Influence People","author":"Carnegie, Dale","category":"Tiếng Anh","format":"PDF","sizeMB":1.55,"path":"./Sách quý PTBT - Self-help book/English Version/How To Win Friends And Influence People - Carnegie, Dale.pdf"},{"id":302,"title":"Influence The Psychology of Persuasion - Những Đòn Tâm Lý Trong Thuyết Phục","author":"Robert B. Cialdini","category":"Tiếng Anh","format":"PDF","sizeMB":3.41,"path":"./Sách quý PTBT - Self-help book/English Version/Influence The Psychology of Persuasion - Những Đòn Tâm Lý Trong Thuyết Phục - Robert B. Cialdini.pdf"},{"id":303,"title":"Is Grit the Magic Elixir of Good Character InsightSeries2016","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":0.69,"path":"./Sách quý PTBT - Self-help book/English Version/Is_Grit_the_Magic_Elixir_of_Good_Character_InsightSeries2016.pdf"},{"id":304,"title":"Không được xác nhận 68999.crdownload","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":2.52,"path":"./Sách quý PTBT - Self-help book/English Version/Không được xác nhận 68999.crdownload.pdf"},{"id":305,"title":"Make Your Bed - Dọn Giường","author":"William H. McRave","category":"Tiếng Anh","format":"PDF","sizeMB":1.31,"path":"./Sách quý PTBT - Self-help book/English Version/Make Your Bed - Dọn Giường - William H. McRave.pdf"},{"id":306,"title":"Man-s-search-for-meaning - Đi Tìm Lẽ Sống","author":"Viktor E. Frankl","category":"Tiếng Anh","format":"PDF","sizeMB":0.75,"path":"./Sách quý PTBT - Self-help book/English Version/Man-s-search-for-meaning - Đi Tìm Lẽ Sống - Viktor E. Frankl.pdf"},{"id":307,"title":"Mastery - Robert Greene","author":"Nghệ Thuật Đạt Đến Sự Tinh Thông","category":"Tiếng Anh","format":"PDF","sizeMB":2.41,"path":"./Sách quý PTBT - Self-help book/English Version/Mastery - Robert Greene - Nghệ Thuật Đạt Đến Sự Tinh Thông.pdf"},{"id":308,"title":"Meditations - Suy Tưởng","author":"Marcus Aurelius","category":"Tiếng Anh","format":"PDF","sizeMB":1.56,"path":"./Sách quý PTBT - Self-help book/English Version/Meditations - Suy Tưởng - Marcus Aurelius.pdf"},{"id":309,"title":"Mind Mapping - Tony Buzan","author":"Bản Đồ Tư Duy","category":"Tiếng Anh","format":"PDF","sizeMB":14.86,"path":"./Sách quý PTBT - Self-help book/English Version/Mind Mapping - Tony Buzan - Bản Đồ Tư Duy.pdf"},{"id":310,"title":"Mindfulness in Plain English - Henepola Gunaratana","author":"Chánh Niệm Trong Đời Sống Hàng Ngày","category":"Tiếng Anh","format":"PDF","sizeMB":7.25,"path":"./Sách quý PTBT - Self-help book/English Version/Mindfulness in Plain English - Henepola Gunaratana - Chánh Niệm Trong Đời Sống Hàng Ngày.pdf"},{"id":311,"title":"Mindset - Carol Dweck","author":"Tư Duy Phát Triển","category":"Tiếng Anh","format":"PDF","sizeMB":3.31,"path":"./Sách quý PTBT - Self-help book/English Version/Mindset - Carol Dweck - Tư Duy Phát Triển.pdf"},{"id":312,"title":"Mindset the new psychology of success -Tâm Thế Tâm Lý Học Mới Về Thành Công","author":"Carol S. Dweck","category":"Tiếng Anh","format":"PDF","sizeMB":1.13,"path":"./Sách quý PTBT - Self-help book/English Version/Mindset the new psychology of success -Tâm Thế Tâm Lý Học Mới Về Thành Công - Carol S. Dweck.pdf"},{"id":313,"title":"Never Split the Difference - Chris Voss","author":"Đừng Bao Giờ Nhượng Bộ","category":"Tiếng Anh","format":"PDF","sizeMB":1.65,"path":"./Sách quý PTBT - Self-help book/English Version/Never Split the Difference - Chris Voss - Đừng Bao Giờ Nhượng Bộ.pdf"},{"id":314,"title":"Nudge - Richard H. Thaler","author":"Cú Hích","category":"Tiếng Anh","format":"PDF","sizeMB":2.83,"path":"./Sách quý PTBT - Self-help book/English Version/Nudge - Richard H. Thaler - Cú Hích.pdf"},{"id":315,"title":"Original - Adam Grant","author":"Dám Khác Biệt","category":"Tiếng Anh","format":"PDF","sizeMB":2.73,"path":"./Sách quý PTBT - Self-help book/English Version/Original - Adam Grant - Dám Khác Biệt.pdf"},{"id":316,"title":"Outliers The Story of Success - Những Kẻ Xuất Chúng","author":"Malcolm Gladwell","category":"Tiếng Anh","format":"PDF","sizeMB":3.76,"path":"./Sách quý PTBT - Self-help book/English Version/Outliers The Story of Success - Những Kẻ Xuất Chúng - Malcolm Gladwell.pdf"},{"id":317,"title":"Peak Secrets from the New Science of Expertise - Anders Ericsson \u0026 Robert Pool","author":"Đỉnh Cao","category":"Tiếng Anh","format":"PDF","sizeMB":1.39,"path":"./Sách quý PTBT - Self-help book/English Version/Peak Secrets from the New Science of Expertise - Anders Ericsson \u0026 Robert Pool - Đỉnh Cao.pdf"},{"id":318,"title":"Predictably Irrational - Dan Ariely","author":"Phi Lý Trí","category":"Tiếng Anh","format":"PDF","sizeMB":75.12,"path":"./Sách quý PTBT - Self-help book/English Version/Predictably Irrational - Dan Ariely - Phi Lý Trí.pdf"},{"id":319,"title":"Principles - Life and Work - Nguyên Tắc = Cuộc Sống Và Công Việc","author":"Ray Dalio","category":"Tiếng Anh","format":"PDF","sizeMB":1.11,"path":"./Sách quý PTBT - Self-help book/English Version/Principles - Life and Work - Nguyên Tắc = Cuộc Sống Và Công Việc - Ray Dalio.pdf"},{"id":320,"title":"Quietn -The Power of Introverts in a World That Can t Stop Talking - Yên Lặng - Sức Mạnh Của Người Hướng Nội","author":"Susan Cain","category":"Tiếng Anh","format":"PDF","sizeMB":1.73,"path":"./Sách quý PTBT - Self-help book/English Version/Quietn -The Power of Introverts in a World That Can_t Stop Talking - Yên Lặng - Sức Mạnh Của Người Hướng Nội - Susan Cain.pdf"},{"id":321,"title":"Rich-dad-poor-dad - Cha Giàu Cha Nghèo","author":"Robert T. Kiyosaki","category":"Tiếng Anh","format":"PDF","sizeMB":10.44,"path":"./Sách quý PTBT - Self-help book/English Version/Rich-dad-poor-dad - Cha Giàu Cha Nghèo - Robert T. Kiyosaki.pdf"},{"id":322,"title":"Secrets of the Millionaire Mind - T. Harv Eker","author":"Bí Mật Tư Duy Triệu Phú","category":"Tiếng Anh","format":"PDF","sizeMB":1.05,"path":"./Sách quý PTBT - Self-help book/English Version/Secrets of the Millionaire Mind - T. Harv Eker - Bí Mật Tư Duy Triệu Phú.pdf"},{"id":323,"title":"Security Analysis - Benjamin Graham","author":"Phân Tích Chứng Khoán","category":"Tiếng Anh","format":"PDF","sizeMB":2.82,"path":"./Sách quý PTBT - Self-help book/English Version/Security Analysis - Benjamin Graham - Phân Tích Chứng Khoán.pdf"},{"id":324,"title":"Start with Why - Bắt Đầu Với Câu Hỏi Tại Sao","author":"Simon Sinek","category":"Tiếng Anh","format":"PDF","sizeMB":1.42,"path":"./Sách quý PTBT - Self-help book/English Version/Start with Why - Bắt Đầu Với Câu Hỏi Tại Sao - Simon Sinek.pdf"},{"id":325,"title":"Stillness Is the Key - Ryan Holiday","author":"Tĩnh Lặng Là Chìa Khóa","category":"Tiếng Anh","format":"PDF","sizeMB":2.04,"path":"./Sách quý PTBT - Self-help book/English Version/Stillness Is the Key - Ryan Holiday - Tĩnh Lặng Là Chìa Khóa.pdf"},{"id":326,"title":"Switch How to Change Things When Change Is Hard - Chip Heath \u0026 Dan Heath","author":"Thay Đổi Trí Não Hay Con Tim","category":"Tiếng Anh","format":"PDF","sizeMB":4.73,"path":"./Sách quý PTBT - Self-help book/English Version/Switch How to Change Things When Change Is Hard - Chip Heath \u0026 Dan Heath - Thay Đổi Trí Não Hay Con Tim.pdf"},{"id":327,"title":"Talking to Strangers - Malcolm Gladwell","author":"Đọc Vị Người Lạ","category":"Tiếng Anh","format":"PDF","sizeMB":4.56,"path":"./Sách quý PTBT - Self-help book/English Version/Talking to Strangers - Malcolm Gladwell - Đọc Vị Người Lạ.pdf"},{"id":328,"title":"The 10X Rule - Grant Cardone","author":"Quy Tắc 10X","category":"Tiếng Anh","format":"PDF","sizeMB":2.02,"path":"./Sách quý PTBT - Self-help book/English Version/The 10X Rule - Grant Cardone - Quy Tắc 10X.pdf"},{"id":329,"title":"The 48 Laws of Power - Robert Greene","author":"48 Nguyên Tắc Chủ Chốt Của Quyền Lực","category":"Tiếng Anh","format":"PDF","sizeMB":29.62,"path":"./Sách quý PTBT - Self-help book/English Version/The 48 Laws of Power - Robert Greene - 48 Nguyên Tắc Chủ Chốt Của Quyền Lực.pdf"},{"id":330,"title":"The 5 AM Club - Câu Lạc Bộ 5 Giờ Sáng","author":"Robin Sharma","category":"Tiếng Anh","format":"PDF","sizeMB":2.96,"path":"./Sách quý PTBT - Self-help book/English Version/The 5 AM Club - Câu Lạc Bộ 5 Giờ Sáng - Robin Sharma.pdf"},{"id":331,"title":"The 5 Love Languages - Gary Chapman","author":"5 Ngôn Ngữ Tình Yêu","category":"Tiếng Anh","format":"PDF","sizeMB":1.01,"path":"./Sách quý PTBT - Self-help book/English Version/The 5 Love Languages - Gary Chapman - 5 Ngôn Ngữ Tình Yêu.pdf"},{"id":332,"title":"The 8th Habit - Stephen R. Covey","author":"Thói Quen Thứ 8","category":"Tiếng Anh","format":"PDF","sizeMB":6.55,"path":"./Sách quý PTBT - Self-help book/English Version/The 8th Habit - Stephen R. Covey - Thói Quen Thứ 8.pdf"},{"id":333,"title":"The Art of War - Tôn Tử","author":"Binh Pháp Tôn Tử","category":"Tiếng Anh","format":"PDF","sizeMB":0.34,"path":"./Sách quý PTBT - Self-help book/English Version/The Art of War - Tôn Tử - Binh Pháp Tôn Tử.pdf"},{"id":334,"title":"The Automatic Millionaire - David Bach","author":"Triệu Phú Tự Động","category":"Tiếng Anh","format":"PDF","sizeMB":1.27,"path":"./Sách quý PTBT - Self-help book/English Version/The Automatic Millionaire - David Bach - Triệu Phú Tự Động.pdf"},{"id":335,"title":"The Barefoot Investor - Scott Pape","author":"Nhà Đầu Tư Chân Đất","category":"Tiếng Anh","format":"PDF","sizeMB":7.42,"path":"./Sách quý PTBT - Self-help book/English Version/The Barefoot Investor - Scott Pape - Nhà Đầu Tư Chân Đất.pdf"},{"id":336,"title":"The Courage to Be Disliked - Ichiro Kishimi \u0026 Fumitake Koga","author":"Dám Bị Ghét","category":"Tiếng Anh","format":"PDF","sizeMB":1.5,"path":"./Sách quý PTBT - Self-help book/English Version/The Courage to Be Disliked - Ichiro Kishimi \u0026 Fumitake Koga - Dám Bị Ghét.pdf"},{"id":337,"title":"The Daily Stoic - Ryan Holiday \u0026 Stephen Hanselman","author":"Stoic Mỗi Ngày","category":"Tiếng Anh","format":"PDF","sizeMB":3.32,"path":"./Sách quý PTBT - Self-help book/English Version/The Daily Stoic - Ryan Holiday \u0026 Stephen Hanselman - Stoic Mỗi Ngày.pdf"},{"id":338,"title":"The Four Agreements - Don Miguel Ruiz","author":"Bốn Thỏa Ước","category":"Tiếng Anh","format":"PDF","sizeMB":2.33,"path":"./Sách quý PTBT - Self-help book/English Version/The Four Agreements - Don Miguel Ruiz - Bốn Thỏa Ước.pdf"},{"id":339,"title":"The Greatness Guide - Robin Sharma","author":"Đời Ngắn Đừng Ngủ Dài","category":"Tiếng Anh","format":"PDF","sizeMB":1.24,"path":"./Sách quý PTBT - Self-help book/English Version/The Greatness Guide - Robin Sharma - Đời Ngắn Đừng Ngủ Dài.pdf"},{"id":340,"title":"The Intelligent Investor - Benjamin Graham","author":"Nhà Đầu Tư Thông Minh","category":"Tiếng Anh","format":"PDF","sizeMB":5.48,"path":"./Sách quý PTBT - Self-help book/English Version/The Intelligent Investor - Benjamin Graham - Nhà Đầu Tư Thông Minh.pdf"},{"id":341,"title":"The Lean Startup - Eric Ries","author":"Khởi Nghiệp Tinh Gọn","category":"Tiếng Anh","format":"PDF","sizeMB":1.98,"path":"./Sách quý PTBT - Self-help book/English Version/The Lean Startup - Eric Ries - Khởi Nghiệp Tinh Gọn.pdf"},{"id":342,"title":"The Magic - Rhonda Byrne","author":"Phép Màu","category":"Tiếng Anh","format":"PDF","sizeMB":2.91,"path":"./Sách quý PTBT - Self-help book/English Version/The Magic - Rhonda Byrne - Phép Màu.pdf"},{"id":343,"title":"The Magic of Thinking Big - Sự Khởi Đầu Của Tư Duy Lớn","author":"David J. Schwartz","category":"Tiếng Anh","format":"PDF","sizeMB":0.99,"path":"./Sách quý PTBT - Self-help book/English Version/The Magic of Thinking Big - Sự Khởi Đầu Của Tư Duy Lớn - David J. Schwartz.pdf"},{"id":344,"title":"The Miracle Morning- Buổi Sáng Diệu Kỳ","author":"Hal Elrod","category":"Tiếng Anh","format":"PDF","sizeMB":1.15,"path":"./Sách quý PTBT - Self-help book/English Version/The Miracle Morning- Buổi Sáng Diệu Kỳ - Hal Elrod.pdf"},{"id":345,"title":"The Monk Who Sold His Ferrari - Vị Tu Sĩ Bán Chiếc Ferrari","author":"Robin Sharma","category":"Tiếng Anh","format":"PDF","sizeMB":1.25,"path":"./Sách quý PTBT - Self-help book/English Version/The Monk Who Sold His Ferrari - Vị Tu Sĩ Bán Chiếc Ferrari - Robin Sharma.pdf"},{"id":346,"title":"The Obstacle Is the Way - Ryan Holiday","author":"Trở Ngại Là Con Đường","category":"Tiếng Anh","format":"PDF","sizeMB":5.01,"path":"./Sách quý PTBT - Self-help book/English Version/The Obstacle Is the Way - Ryan Holiday - Trở Ngại Là Con Đường.pdf"},{"id":347,"title":"The Power - Rhonda Byrne","author":"Sức Mạnh","category":"Tiếng Anh","format":"PDF","sizeMB":31.53,"path":"./Sách quý PTBT - Self-help book/English Version/The Power - Rhonda Byrne - Sức Mạnh.pdf"},{"id":348,"title":"The Power of Habit - Sức Mạnh Của Thói Quen","author":"Charles Duhigg","category":"Tiếng Anh","format":"PDF","sizeMB":4.43,"path":"./Sách quý PTBT - Self-help book/English Version/The Power of Habit - Sức Mạnh Của Thói Quen - Charles Duhigg.pdf"},{"id":349,"title":"The Power Of Now - Sức Mạnh Của Hiện Tại","author":"Eckhart Tolle","category":"Tiếng Anh","format":"PDF","sizeMB":0.82,"path":"./Sách quý PTBT - Self-help book/English Version/The Power Of Now - Sức Mạnh Của Hiện Tại - Eckhart Tolle.pdf"},{"id":350,"title":"The Psychology of Persuasion","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":3.41,"path":"./Sách quý PTBT - Self-help book/English Version/The Psychology of Persuasion.pdf"},{"id":351,"title":"The Richest Man in Babylon - George S. Clason","author":"Người Giàu Có Nhất Thành Babylon","category":"Tiếng Anh","format":"PDF","sizeMB":0.54,"path":"./Sách quý PTBT - Self-help book/English Version/The Richest Man in Babylon - George S. Clason - Người Giàu Có Nhất Thành Babylon.pdf"},{"id":352,"title":"The Secret - Bí Mật","author":"Rhonda Byrne","category":"Tiếng Anh","format":"PDF","sizeMB":4.07,"path":"./Sách quý PTBT - Self-help book/English Version/The Secret - Bí Mật - Rhonda Byrne.pdf"},{"id":353,"title":"The Six Pillars of Self-Esteem - Nathaniel Branden","author":"Sáu Trụ Cột Của Lòng Tự Tôn","category":"Tiếng Anh","format":"PDF","sizeMB":5.04,"path":"./Sách quý PTBT - Self-help book/English Version/The Six Pillars of Self-Esteem - Nathaniel Branden - Sáu Trụ Cột Của Lòng Tự Tôn.pdf"},{"id":354,"title":"The Subtle Art of Not Giving a Fck - Nghệ Thuật Tinh Tế Của Việc Đếch Quan Tâm","author":"Mark Manson","category":"Tiếng Anh","format":"PDF","sizeMB":0.56,"path":"./Sách quý PTBT - Self-help book/English Version/The Subtle Art of Not Giving a Fck - Nghệ Thuật Tinh Tế Của Việc Đếch Quan Tâm - Mark Manson.pdf"},{"id":355,"title":"The Tipping Point - Malcolm Gladwell","author":"Điểm Bùng Phát","category":"Tiếng Anh","format":"PDF","sizeMB":1.26,"path":"./Sách quý PTBT - Self-help book/English Version/The Tipping Point - Malcolm Gladwell - Điểm Bùng Phát.pdf"},{"id":356,"title":"The-21-irrefutable-laws-of-leadership-21 Nguyên Tắc Vàng Của Nghệ Thuật Lãnh Đạo","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":0.79,"path":"./Sách quý PTBT - Self-help book/English Version/The-21-irrefutable-laws-of-leadership-21 Nguyên Tắc Vàng Của Nghệ Thuật Lãnh Đạo.pdf"},{"id":357,"title":"The-4-Hour-Workweek-- Tuần Làm Việc 4 Giờ","author":"Timothy Ferriss","category":"Tiếng Anh","format":"PDF","sizeMB":1.26,"path":"./Sách quý PTBT - Self-help book/English Version/The-4-Hour-Workweek-- Tuần Làm Việc 4 Giờ - Timothy Ferriss.pdf"},{"id":358,"title":"The Alchemist - Nhà Giả Kim","author":"Paulo Coelho","category":"Tiếng Anh","format":"PDF","sizeMB":1.05,"path":"./Sách quý PTBT - Self-help book/English Version/The_Alchemist - Nhà Giả Kim - Paulo Coelho.pdf"},{"id":359,"title":"Think Again - Adam Grant","author":"Tư Duy Ngược","category":"Tiếng Anh","format":"PDF","sizeMB":26.61,"path":"./Sách quý PTBT - Self-help book/English Version/Think Again - Adam Grant - Tư Duy Ngược.pdf"},{"id":360,"title":"Thinking, Fast and Slow - Daniel Kahneman","author":"Tư Duy Nhanh Và Chậm","category":"Tiếng Anh","format":"PDF","sizeMB":3.5,"path":"./Sách quý PTBT - Self-help book/English Version/Thinking, Fast and Slow - Daniel Kahneman - Tư Duy Nhanh Và Chậm.pdf"},{"id":361,"title":"THINK AND GROW RICH -Nghĩ Giàu Làm Giàu","author":"Napoleon Hill","category":"Tiếng Anh","format":"PDF","sizeMB":3.04,"path":"./Sách quý PTBT - Self-help book/English Version/THINK_AND_GROW_RICH_-Nghĩ Giàu Làm Giàu - Napoleon Hill.pdf"},{"id":362,"title":"Toan bo sach Robin Sharma Pack ","author":"Sưu tầm","category":"Tiếng Anh","format":"PDF","sizeMB":10.43,"path":"./Sách quý PTBT - Self-help book/English Version/Toan bo sach Robin Sharma Pack .pdf"},{"id":363,"title":"Tools of Titans - Timothy Ferriss","author":"Công Cụ Của Các Người Khổng Lồ","category":"Tiếng Anh","format":"PDF","sizeMB":7.48,"path":"./Sách quý PTBT - Self-help book/English Version/Tools of Titans - Timothy Ferriss - Công Cụ Của Các Người Khổng Lồ.pdf"},{"id":364,"title":"Tribe of Mentors - Timothy Ferriss","author":"Bộ Tộc Của Những Cố Vấn","category":"Tiếng Anh","format":"PDF","sizeMB":4.25,"path":"./Sách quý PTBT - Self-help book/English Version/Tribe of Mentors - Timothy Ferriss - Bộ Tộc Của Những Cố Vấn.pdf"},{"id":365,"title":"Tuesdays with Morrie - Những Ngày Thứ Ba Với Thầy Morrie","author":"Mitch Albom","category":"Tiếng Anh","format":"PDF","sizeMB":0.32,"path":"./Sách quý PTBT - Self-help book/English Version/Tuesdays with Morrie - Những Ngày Thứ Ba Với Thầy Morrie - Mitch Albom.pdf"},{"id":366,"title":"Who Moved My Cheese - Ai Lấy Miếng Pho Mát Của Tôi","author":"Spencer Johnson","category":"Tiếng Anh","format":"PDF","sizeMB":0.11,"path":"./Sách quý PTBT - Self-help book/English Version/Who Moved My Cheese - Ai Lấy Miếng Pho Mát Của Tôi - Spencer Johnson.pdf"},{"id":367,"title":"you-are-a-badass - Bạn Thật Bá Đạo","author":"Jen Sincero","category":"Tiếng Anh","format":"PDF","sizeMB":1.32,"path":"./Sách quý PTBT - Self-help book/English Version/you-are-a-badass - Bạn Thật Bá Đạo - Jen Sincero.pdf"},{"id":368,"title":"OceanofPDF.com Sell or be sold","author":"Grant cardone","category":"Tiếng Anh","format":"PDF","sizeMB":1.44,"path":"./Sách quý PTBT - Self-help book/English Version/_OceanofPDF.com_Sell_or_be_sold_-_Grant_cardone.pdf"},{"id":369,"title":"OceanofPDF.com The Happiness Project","author":"Gretchen Rubin","category":"Tiếng Anh","format":"PDF","sizeMB":1.26,"path":"./Sách quý PTBT - Self-help book/English Version/_OceanofPDF.com_The_Happiness_Project_-_Gretchen_Rubin.pdf"}];
+    const DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1zvhIQmXko4Y10tolElPeuUe2dCdx_2Fy?usp=sharing";
+    const PAGE_SIZE = 24;
+    let currentPage = 1;
+    let activeCategory = 'Tất cả';
+    let activeStatus = 'all';
+    let searchQuery = '';
+    let bookStatuses = JSON.parse(localStorage.getItem('pqh_book_status') || '{}');
+
+    // Theme
+    const savedTheme = localStorage.getItem('pqh_theme') || 'warm';
+    setTheme(savedTheme);
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTheme(btn.dataset.theme));
+    });
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('pqh_theme', theme);
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+    }
+
+    // Categories
+    const categories = ['Tất cả', ...new Set(BOOKS.map(b => b.category))];
+    const catContainer = document.getElementById('categoryFilters');
+    categories.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'chip' + (cat === 'Tất cả' ? ' active' : '');
+      btn.textContent = cat;
+      btn.onclick = () => {
+        activeCategory = cat;
+        currentPage = 1;
+        document.querySelectorAll('#categoryFilters .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        renderBooks();
+      };
+      catContainer.appendChild(btn);
+    });
+
+    // Status filters
+    document.querySelectorAll('#statusFilters .chip').forEach(btn => {
+      btn.onclick = () => {
+        activeStatus = btn.dataset.status;
+        currentPage = 1;
+        document.querySelectorAll('#statusFilters .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        renderBooks();
+      };
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      currentPage = 1;
+      renderBooks();
+    });
+
+    function getStatus(id) { return bookStatuses[id] || 'unread'; }
+    function setStatus(id, val) {
+      bookStatuses[id] = val;
+      localStorage.setItem('pqh_book_status', JSON.stringify(bookStatuses));
+      showToast('Đã cập nhật trạng thái sách');
+    }
+
+    function renderBooks() {
+      const filtered = BOOKS.filter(b => {
+        const matchCat = activeCategory === 'Tất cả' || b.category === activeCategory;
+        const matchStatus = activeStatus === 'all' || getStatus(b.id) === activeStatus;
+        const matchSearch = !searchQuery || b.title.toLowerCase().includes(searchQuery) || b.author.toLowerCase().includes(searchQuery);
+        return matchCat && matchStatus && matchSearch;
+      });
+
+      document.getElementById('statsPill').textContent = `${filtered.length} / ${BOOKS.length} cuốn sách`;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const slice = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+      const grid = document.getElementById('bookGrid');
+      grid.innerHTML = slice.map(b => `
+        <article class="book-card">
+          <div>
+            <div class="book-meta-top">
+              <span class="cat-tag">${b.category}</span>
+              <span class="fmt-tag">${b.format} · ${b.sizeMB} MB</span>
+            </div>
+            <h3 class="book-title" title="${b.title}">${b.title}</h3>
+            <p class="book-author">${b.author}</p>
+          </div>
+          <div>
+            <div class="book-actions">
+              <button class="btn btn-primary" onclick="openReader(${b.id})">📖 Đọc 3D</button>
+              <button class="btn" onclick="playAudiobook(${b.id})">🎧 Nghe</button>
+              <a class="btn" href="${DRIVE_FOLDER_URL}" target="_blank" rel="noopener">↗ Mở</a>
+            </div>
+            <select class="status-select" onchange="setStatus(${b.id}, this.value)">
+              <option value="unread" ${getStatus(b.id)==='unread'?'selected':''}>📌 Chưa đọc</option>
+              <option value="listening" ${getStatus(b.id)==='listening'?'selected':''}>🎧 Đang nghe</option>
+              <option value="favorite" ${getStatus(b.id)==='favorite'?'selected':''}>❤️ Tâm đắc</option>
+            </select>
+          </div>
+        </article>
+      `).join('');
+
+      const pag = document.getElementById('pagination');
+      pag.innerHTML = totalPages > 1 ? `
+        <button class="btn" ${currentPage===1?'disabled':''} onclick="goPage(${currentPage-1})">◀ Trước</button>
+        <span style="font-size:0.85rem;color:var(--text-muted);">Trang ${currentPage} / ${totalPages}</span>
+        <button class="btn" ${currentPage===totalPages?'disabled':''} onclick="goPage(${currentPage+1})">Sau ▶</button>
+      ` : '';
+    }
+    function goPage(p) { currentPage = p; renderBooks(); window.scrollTo({top: 280, behavior: 'smooth'}); }
+
+    // 3D Reader
+    let currentBook = null;
+    let readerPage = 1;
+    let readerPages = [];
+    let showingPdf = false;
+
+    function openReader(id) {
+      currentBook = BOOKS.find(b => b.id === id);
+      if (!currentBook) return;
+      document.getElementById('readerTitle').textContent = currentBook.title;
+      document.getElementById('readerAuthor').textContent = `${currentBook.author} · ${currentBook.category}`;
+      readerPages = [
+        `<h3 class="serif" style="font-size:1.4em;margin-bottom:10px;">${currentBook.title}</h3><p><strong>Tác giả:</strong> ${currentBook.author}</p><p style="margin-top:10px;">Chào mừng bạn đến với trình đọc sách lật 3D của <strong>Tủ Sách Tinh Hoa — Phạm Quang Hồng</strong>. Hãy điều chỉnh cỡ chữ A / A+ / A++ cho phù hợp với mắt của bạn.</p>`,
+        `<h4 class="serif" style="font-size:1.2em;margin-bottom:8px;">Gợi ý đọc sách hiệu quả</h4><p>1. Dành 15-20 phút mỗi sáng trong không gian yên tĩnh.<br/>2. Ghi chú lại 1 ý tưởng tâm đắc nhất để áp dụng ngay hôm nay.<br/>3. Bạn có thể bấm nút <strong>"Xem PDF gốc"</strong> ở góc trên để đọc toàn văn tài liệu.</p>`,
+        `<h4 class="serif" style="font-size:1.2em;margin-bottom:8px;">Thông tin tệp sách</h4><p>Định dạng: <strong>${currentBook.format}</strong> (${currentBook.sizeMB} MB)<br/>Đường dẫn: <code>${currentBook.path}</code></p>`
+      ];
+      readerPage = 1;
+      showingPdf = false;
+      document.getElementById('flipStage').style.display = 'flex';
+      document.getElementById('pdfFrame').style.display = 'none';
+      document.getElementById('btnTogglePdf').textContent = '📄 Xem PDF gốc';
+      renderReaderPage();
+      document.getElementById('readerModal').classList.add('open');
+    }
+
+    function renderReaderPage() {
+      document.getElementById('readerContent').innerHTML = readerPages[readerPage - 1];
+      document.getElementById('pageIndicator').textContent = `Trang ${readerPage} / ${readerPages.length}`;
+    }
+
+    function flipPage(delta) {
+      const next = readerPage + delta;
+      if (next < 1 || next > readerPages.length) return;
+      const bookEl = document.getElementById('flipBook');
+      bookEl.classList.add('flipping');
+      setTimeout(() => {
+        readerPage = next;
+        renderReaderPage();
+        bookEl.classList.remove('flipping');
+      }, 220);
+    }
+
+    function setFontSize(px) {
+      document.documentElement.style.setProperty('--reader-fs', px + 'px');
+    }
+
+    document.getElementById('btnTogglePdf').onclick = () => {
+      window.open(DRIVE_FOLDER_URL, '_blank', 'noopener');
+    };
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      if (id === 'readerModal') document.getElementById('pdfFrame').src = '';
+    }
+
+    // QR & Share
+    document.getElementById('btnQR').onclick = () => {
+      const url = encodeURIComponent(window.location.href);
+      document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${url}`;
+      document.getElementById('qrModal').classList.add('open');
+    };
+    document.getElementById('btnShare').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast('Đã sao chép đường link chia sẻ cho câu lạc bộ đọc sách!');
+      } catch {
+        showToast('Hãy sao chép đường dẫn trên thanh địa chỉ trình duyệt.');
+      }
+    };
+
+    // Audio / TTS + Alpha 432Hz
+    let isPlaying = false;
+    let sleepTimerId = null;
+    let currentAudioBook = null;
+    let alphaCtx = null, alphaOsc1 = null, alphaOsc2 = null, alphaGain = null, alphaOn = false;
+
+    function playAudiobook(id) {
+      const book = BOOKS.find(b => b.id === id);
+      if (!book) return;
+      currentAudioBook = book;
+      setStatus(book.id, 'listening');
+      document.getElementById('audioTitle').textContent = book.title;
+      document.getElementById('audioStatus').textContent = `Đang đọc · ${book.author}`;
+      speakText(`Đang mở sách nói: ${book.title}, tác giả ${book.author}. Chúc bạn có những phút giây lắng nghe thật thư thái và nhiều tri thức quý giá.`);
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Trình duyệt không hỗ trợ giọng đọc TTS.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'vi-VN';
+      utter.rate = parseFloat(document.getElementById('speedSelect').value);
+      const gender = document.getElementById('voiceGender').value;
+      const voices = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes('vi'));
+      if (voices.length > 0) {
+        const match = voices.find(v => gender === 'male' ? /nam|male|minh|an/i.test(v.name) : /nữ|nu|female|linh|mai|hoai/i.test(v.name));
+        utter.voice = match || voices[0];
+      }
+      utter.onend = () => {
+        isPlaying = false;
+        document.getElementById('btnPlayPause').textContent = '▶ Phát';
+      };
+      window.speechSynthesis.speak(utter);
+      isPlaying = true;
+      document.getElementById('btnPlayPause').textContent = '⏸ Tạm dừng';
+    }
+
+    document.getElementById('btnPlayPause').onclick = () => {
+      if (!currentAudioBook) { showToast('Hãy chọn một cuốn sách để nghe.'); return; }
+      if (isPlaying) {
+        window.speechSynthesis.pause();
+        isPlaying = false;
+        document.getElementById('btnPlayPause').textContent = '▶ Tiếp tục';
+      } else if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+        isPlaying = true;
+        document.getElementById('btnPlayPause').textContent = '⏸ Tạm dừng';
+      } else {
+        playAudiobook(currentAudioBook.id);
+      }
+    };
+    document.getElementById('btnRewind').onclick = () => showToast('Tua lùi -15s');
+    document.getElementById('btnForward').onclick = () => showToast('Tua tới +15s');
+
+    document.getElementById('sleepSelect').onchange = (e) => {
+      clearTimeout(sleepTimerId);
+      const mins = parseInt(e.target.value, 10);
+      if (mins > 0) {
+        sleepTimerId = setTimeout(() => {
+          window.speechSynthesis.cancel();
+          if (alphaOn) toggleAlpha();
+          isPlaying = false;
+          document.getElementById('btnPlayPause').textContent = '▶ Phát';
+          showToast('Đã hết giờ hẹn ngủ.');
+        }, mins * 60000);
+        showToast(`Đã hẹn giờ tắt sau ${mins} phút`);
+      }
+    };
+
+    document.getElementById('btnAlpha').onclick = toggleAlpha;
+    function toggleAlpha() {
+      if (!alphaOn) {
+        alphaCtx = new (window.AudioContext || window.webkitAudioContext)();
+        alphaGain = alphaCtx.createGain();
+        alphaGain.gain.value = 0.04;
+        alphaOsc1 = alphaCtx.createOscillator();
+        alphaOsc2 = alphaCtx.createOscillator();
+        alphaOsc1.type = 'sine'; alphaOsc1.frequency.value = 432;
+        alphaOsc2.type = 'sine'; alphaOsc2.frequency.value = 440; // 8Hz Alpha beat
+        alphaOsc1.connect(alphaGain);
+        alphaOsc2.connect(alphaGain);
+        alphaGain.connect(alphaCtx.destination);
+        alphaOsc1.start();
+        alphaOsc2.start();
+        alphaOn = true;
+        document.getElementById('btnAlpha').textContent = '🎵 Alpha 432Hz: Bật';
+      } else {
+        if (alphaOsc1) alphaOsc1.stop();
+        if (alphaOsc2) alphaOsc2.stop();
+        if (alphaCtx) alphaCtx.close();
+        alphaOn = false;
+        document.getElementById('btnAlpha').textContent = '🎵 Alpha 432Hz: Tắt';
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
     renderBooks();
-  }
-
-  function openReader(title, file) {
-    const url = BASE_FOLDER + file;
-    document.getElementById("readerTitle").textContent = title;
-    document.getElementById("pdfFrame").src = url;
-    document.getElementById("openNewTab").href = url;
-    document.getElementById("readerModal").classList.add("active");
-  }
-  function closeReader() {
-    document.getElementById("readerModal").classList.remove("active");
-    document.getElementById("pdfFrame").src = "";
-  }
-
-  function playBook(title, text) {
-    currentBook = { title, text };
-    document.getElementById("playerTitle").textContent = "Đang nghe: " + title;
-    stopSpeak();
-    const u = new SpeechSynthesisUtterance(title + ". " + text);
-    u.lang = "vi-VN";
-    u.rate = parseFloat(document.getElementById("rateSelect").value);
-    window.speechSynthesis.speak(u);
-    document.getElementById("playBtn").textContent = "⏸ Tạm dừng";
-  }
-  function toggleSpeak() {
-    if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-      window.speechSynthesis.pause();
-      document.getElementById("playBtn").textContent = "▶ Tiếp tục";
-    } else if (window.speechSynthesis.paused) {
-      window.speechSynthesis.resume();
-      document.getElementById("playBtn").textContent = "⏸ Tạm dừng";
-    } else if (currentBook) {
-      playBook(currentBook.title, currentBook.text);
-    } else {
-      playBook(books[0].title, books[0].summary);
-    }
-  }
-  function stopSpeak() {
-    window.speechSynthesis.cancel();
-    document.getElementById("playBtn").textContent = "▶ Phát";
-  }
-  function changeRate() {
-    if (currentBook && window.speechSynthesis.speaking) playBook(currentBook.title, currentBook.text);
-  }
-
-  function toggleAmbient() {
-    const btn = document.getElementById("ambientBtn");
-    if (!isAmbientOn) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine"; osc.frequency.value = 432;
-      gain.gain.value = 0.03;
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start();
-      isAmbientOn = true;
-      btn.textContent = "🎵 Nhạc 432Hz: Bật";
-    } else {
-      if (osc) osc.stop();
-      if (audioCtx) audioCtx.close();
-      isAmbientOn = false;
-      btn.textContent = "🎵 Nhạc 432Hz: Tắt";
-    }
-  }
-
-  function setFont(sz) { document.documentElement.style.setProperty("--font-size", sz + "px"); }
-  function setTheme(cls) { document.body.className = cls; }
-  function openQR() {
-    const url = encodeURIComponent(window.location.href);
-    document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${url}`;
-    document.getElementById("qrModal").classList.add("active");
-  }
-  function shareApp() {
-    navigator.clipboard.writeText(window.location.href).then(() => alert("Đã sao chép đường link Tủ Sách! Ông chủ dán vào Zalo gửi bạn bè nhé."));
-  }
-
-  renderTags();
-  renderBooks();
-</script>
+  </script>
 </body>
 </html>
