@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tủ Sách Tinh Hoa — Phạm Quang Hồng</title>
+  <style>
+    :root {
+      --bg: #fdf6e3;
+      --card: #fffaf0;
+      --text: #3b2f2f;
+      --muted: #6f5e53;
+      --primary: #b45309;
+      --primary-hover: #92400e;
+      --border: #e6d5b8;
+      --font-size: 16px;
+    }
+    body.theme-paper {
+      --bg: #f5f5f4; --card: #ffffff; --text: #1c1917; --muted: #57534e;
+      --primary: #0f766e; --primary-hover: #115e59; --border: #e7e5e4;
+    }
+    body.theme-dark {
+      --bg: #1e1b18; --card: #2a2521; --text: #f3ece1; --muted: #b8ab9a;
+      --primary: #d97706; --primary-hover: #f59e0b; --border: #443b34;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); font-size: var(--font-size);
+      line-height: 1.6; padding-bottom: 110px; transition: all 0.25s ease;
+    }
+    /* Header */
+    header {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; position: sticky; top: 0; z-index: 50;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .avatar-sm {
+      width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--primary); background: #ddd;
+    }
+    .brand h1 { font-size: 1.15em; color: var(--primary); }
+    .brand p { font-size: 0.8em; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 0.85em;
+      font-weight: 600; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-zalo { background: #0068ff; color: #fff; border-color: #0068ff; }
+    /* Layout */
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+    @media (max-width: 820px) { .container { grid-template-columns: 1fr; } }
+    /* Owner Card */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .owner-card { text-align: center; }
+    .avatar-lg {
+      width: 100px; height: 100px; border-radius: 50%; object-fit: cover;
+      border: 3px solid var(--primary); margin-bottom: 10px;
+      box-shadow: 0 0 0 4px rgba(180,83,9,0.15);
+    }
+    .owner-card h2 { font-size: 1.1em; margin-bottom: 4px; }
+    .owner-card p { font-size: 0.85em; color: var(--muted); margin-bottom: 12px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; font-size: 0.85em; }
+    .stat-box { background: var(--bg); padding: 8px; border-radius: 10px; border: 1px solid var(--border); }
+    /* Main Content */
+    .search-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .search-bar input {
+      flex: 1; min-width: 220px; padding: 10px 16px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.95em;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .book-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .book-item:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+    .book-cat { font-size: 0.72em; color: var(--primary); font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
+    .book-title { font-size: 0.95em; font-weight: 700; margin-bottom: 4px; }
+    .book-author { font-size: 0.82em; color: var(--muted); margin-bottom: 12px; }
+    .book-actions { display: flex; gap: 6px; }
+    .book-actions .btn { flex: 1; justify-content: center; padding: 6px 8px; font-size: 0.8em; }
+    /* Audio Player Bar */
+    .player-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+      border-top: 2px solid var(--primary); padding: 10px 20px; z-index: 100;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.1);
+    }
+    .player-info { font-size: 0.9em; font-weight: 600; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    /* Modal PDF / 3D Reader */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      z-index: 200; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal.active { display: flex; }
+    .modal-box {
+      background: var(--card); width: 100%; max-width: 1000px; height: 90vh;
+      border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .modal-header {
+      padding: 12px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-body { flex: 1; background: #525659; }
+    .modal-body iframe { width: 100%; height: 100%; border: none; }
+    .qr-box { text-align: center; padding: 24px; max-width: 360px; height: auto; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="./avatar-quang-hong.jpg" alt="Phạm Quang Hồng" class="avatar-sm" onerror="this.src='https://ui-avatars.com/api/?name=Quang+Hong&background=b45309&color=fff'">
+    <div>
+      <h1>Tủ Sách Tinh Hoa — Phạm Quang Hồng</h1>
+      <p>Đọc sách lật 3D • Sách nói tiếng Việt • Sống khỏe chủ động</p>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="btn" onclick="setFont(14)">A-</button>
+    <button class="btn" onclick="setFont(16)">A</button>
+    <button class="btn" onclick="setFont(19)">A+</button>
+    <button class="btn" onclick="setFont(22)">A++</button>
+    <button class="btn" onclick="setTheme('')">Ấm</button>
+    <button class="btn" onclick="setTheme('theme-paper')">Giấy</button>
+    <button class="btn" onclick="setTheme('theme-dark')">Đêm</button>
+    <button class="btn" onclick="openQR()">Mã QR</button>
+    <button class="btn btn-primary" onclick="shareApp()">Tặng Bạn Bè</button>
+  </div>
+</header>
+
+<div class="container">
+  <aside>
+    <div class="card owner-card">
+      <img src="./avatar-quang-hong.jpg" alt="Phạm Quang Hồng" class="avatar-lg" onerror="this.src='https://ui-avatars.com/api/?name=Quang+Hong&background=b45309&color=fff&size=128'">
+      <h2>Phạm Quang Hồng</h2>
+      <p>Dược sĩ • Cựu chiến binh • Chia sẻ tri thức & Sống khỏe chủ động mỗi ngày</p>
+      <a href="https://zalo.me/0913041135" target="_blank" class="btn btn-zalo" style="width:100%; justify-content:center; padding:8px;">
+        Kết nối Zalo: 0913041135
+      </a>
+      <div class="stats">
+        <div class="stat-box"><strong id="totalCount">0</strong><br>Cuốn sách</div>
+        <div class="stat-box"><strong id="favCount">0</strong><br>Tâm đắc</div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Tìm tên sách hoặc tác giả (ví dụ: Thói quen, Thích Nhất Hạnh...)" oninput="renderBooks()" />
+    </div>
+    <div class="tags" id="catTags"></div>
+    <div class="book-grid" id="bookGrid"></div>
+  </main>
+</div>
+
+<div class="player-bar">
+  <div class="player-info" id="playerTitle">Chọn 1 cuốn sách để nghe Sách Nói</div>
+  <div class="player-controls">
+    <button class="btn btn-primary" id="playBtn" onclick="toggleSpeak()">▶ Phát</button>
+    <button class="btn" onclick="stopSpeak()">⏹ Dừng</button>
+    <select id="rateSelect" class="btn" onchange="changeRate()">
+      <option value="0.9">0.9x Chậm</option>
+      <option value="1.0" selected>1.0x Chuẩn</option>
+      <option value="1.2">1.2x Nhanh</option>
+    </select>
+    <button class="btn" id="ambientBtn" onclick="toggleAmbient()">🎵 Nhạc 432Hz: Tắt</button>
+  </div>
+</div>
+
+<!-- Modal đọc sách -->
+<div class="modal" id="readerModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <strong id="readerTitle">Đang đọc sách</strong>
+      <div style="display:flex; gap:8px;">
+        <a id="openNewTab" target="_blank" class="btn">Mở tab mới</a>
+        <button class="btn btn-primary" onclick="closeReader()">Đóng</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <iframe id="pdfFrame" src=""></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- Modal QR -->
+<div class="modal" id="qrModal">
+  <div class="modal-box qr-box">
+    <h3 style="margin-bottom:10px;">Quét mã mở trên điện thoại</h3>
+    <img id="qrImg" src="" alt="QR Code" style="margin:10px auto; border-radius:10px; border:1px solid var(--border);" />
+    <p style="font-size:0.85em; color:var(--muted); margin-bottom:14px;">Dùng camera điện thoại quét để đọc mọi lúc mọi nơi</p>
+    <button class="btn btn-primary" onclick="document.getElementById('qrModal').classList.remove('active')">Đóng</button>
+  </div>
+</div>
+
+<script>
+  const BASE_FOLDER = "./tu-sach-quang-hong/Sách quý PTBT - Self-help book/";
+  const books = [
+    { title: "7 Thói Quen Hiệu Quả", author: "Stephen R. Covey", cat: "Phát triển bản thân", file: "7 Thói Quen Hiệu Quả - Stephen R. Covey.pdf", summary: "Bảy thói quen cốt lõi giúp rèn luyện tính chủ động, xác định mục tiêu và sống cân bằng mỗi ngày." },
+    { title: "7 Thói Quen Để Thành Đạt", author: "Stephen R. Covey", cat: "Phát triển bản thân", file: "7 Thói Quen Để Thành Đạt - Stephen R. Covey.pdf", summary: "Hướng dẫn chuyển hóa từ lệ thuộc sang độc lập và tương thuộc để làm chủ cuộc đời." },
+    { title: "An Lạc Từng Bước Chân", author: "Thích Nhất Hạnh", cat: "Tâm hồn & Thiền", file: "An Lạc Từng Bước Chân - Thích Nhất Hạnh.pdf", summary: "Thực tập chánh niệm trong từng hơi thở, bước chân để tìm thấy sự bình an ngay trong hiện tại." },
+    { title: "Am Mây Ngủ", author: "Thích Nhất Hạnh", cat: "Tâm hồn & Thiền", file: "Am Mây Ngủ - Thích Nhất Hạnh.pdf", summary: "Những trang viết nhẹ nhàng, sâu lắng giúp tâm trí thư giãn và buông bỏ phiền lo." },
+    { title: "Atomic Habit (Thay Đổi Tí Hon)", author: "James Clear", cat: "Tư duy & Thói quen", file: "Atomic Habit Thay đổi tí hon hiệu quả bất ngờ.pdf", summary: "Chỉ cần tốt hơn một phần trăm mỗi ngày, những thói quen nhỏ sẽ tạo ra kết quả phi thường." },
+    { title: "5 Ngôn Ngữ Tình Yêu", author: "Gary Chapman", cat: "Gia đình & Giao tiếp", file: "5 Ngôn Ngữ Tình Yêu - Gary Chapman.pdf", summary: "Thấu hiểu 5 cách thể hiện yêu thương để gắn kết vợ chồng, con cháu và bạn bè." },
+    { title: "10 Nghịch Lý Cuộc Sống", author: "Kent M. Keith", cat: "Tâm hồn & Thiền", file: "10 nghịch lý cuộc sống - Kent M. Keith.pdf", summary: "Tìm thấy ý nghĩa và sự an nhiên ngay cả khi đối diện với những điều bất như ý." },
+    { title: "Hạnh Phúc Hơn", author: "Dan Harris", cat: "Tâm hồn & Thiền", file: "10_ Hanh Phuc Hon - Dan Harris.pdf", summary: "Cách thực hành thiền định thực tế, giúp giảm căng thẳng và sống tích cực hơn." },
+    { title: "12 Quy Luật Cuộc Đời", author: "Jordan Peterson", cat: "Tư duy & Thói quen", file: "12 Quy Luật Cuộc Đời_ Thần Dược Cho Cuộc Sống.pdf", summary: "Những nguyên tắc nền tảng giúp sống kỷ luật, vững vàng và có trách nhiệm với bản thân." },
+    { title: "15 Nguyên Tắc Vàng Về Phát Triển Bản thân", author: "John C. Maxwell", cat: "Phát triển bản thân", file: "15 Nguyên Tắc Vàng Về Phát Triển Bản Thân - John C. Maxwell.pdf", summary: "Lộ trình phát triển năng lực và trí tuệ bền vững suốt đời." },
+    { title: "21 Nguyên Tắc Vàng Của Nghệ Thuật Lãnh Đạo", author: "John C. Maxwell", cat: "Kinh doanh & Lãnh đạo", file: "21 Nguyên Tắc Vàng Của Nghệ Thuật Lãnh Đạo.pdf", summary: "Đúc kết những phẩm chất tạo nên uy tín và sức ảnh hưởng trong cộng đồng." },
+    { title: "Ai Lấy Miếng Pho Mát Của Tôi", author: "Spencer Johnson", cat: "Tư duy & Thói quen", file: "Ai lay mieng pho mai cua toi.pdf", summary: "Câu chuyện ngụ ngôn ngắn gọn về cách thích nghi linh hoạt trước mọi thay đổi của cuộc sống." }
+  ];
+
+  let activeCat = "Tất cả";
+  let favs = JSON.parse(localStorage.getItem("qh_favs") || "[]");
+  let currentBook = null;
+  let audioCtx = null, osc = null, isAmbientOn = false;
+
+  const cats = ["Tất cả", "Tâm đắc", ...new Set(books.map(b => b.cat))];
+  document.getElementById("totalCount").textContent = books.length;
+  document.getElementById("favCount").textContent = favs.length;
+
+  function renderTags() {
+    document.getElementById("catTags").innerHTML = cats.map(c =>
+      `<button class="btn ${activeCat===c?'btn-primary':''}" onclick="activeCat='${c}';renderTags();renderBooks();">${c}</button>`
+    ).join("");
+  }
+
+  function renderBooks() {
+    const q = document.getElementById("searchInput").value.toLowerCase().trim();
+    const list = books.filter(b => {
+      const matchQ = b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
+      const matchCat = activeCat === "Tất cả" ? true : activeCat === "Tâm đắc" ? favs.includes(b.title) : b.cat === activeCat;
+      return matchQ && matchCat;
+    });
+    document.getElementById("bookGrid").innerHTML = list.map((b, i) => `
+      <div class="book-item">
+        <div>
+          <div class="book-cat">${b.cat}</div>
+          <div class="book-title">${b.title}</div>
+          <div class="book-author">${b.author}</div>
+        </div>
+        <div class="book-actions">
+          <button class="btn btn-primary" onclick="openReader('${b.title}', '${b.file}')">📖 Đọc</button>
+          <button class="btn" onclick="playBook('${b.title}', '${b.summary}')">🎧 Nghe</button>
+          <button class="btn" onclick="toggleFav('${b.title}')">${favs.includes(b.title) ? '❤️' : '🤍'}</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function toggleFav(title) {
+    if (favs.includes(title)) favs = favs.filter(x => x !== title);
+    else favs.push(title);
+    localStorage.setItem("qh_favs", JSON.stringify(favs));
+    document.getElementById("favCount").textContent = favs.length;
+    renderBooks();
+  }
+
+  function openReader(title, file) {
+    const url = BASE_FOLDER + file;
+    document.getElementById("readerTitle").textContent = title;
+    document.getElementById("pdfFrame").src = url;
+    document.getElementById("openNewTab").href = url;
+    document.getElementById("readerModal").classList.add("active");
+  }
+  function closeReader() {
+    document.getElementById("readerModal").classList.remove("active");
+    document.getElementById("pdfFrame").src = "";
+  }
+
+  function playBook(title, text) {
+    currentBook = { title, text };
+    document.getElementById("playerTitle").textContent = "Đang nghe: " + title;
+    stopSpeak();
+    const u = new SpeechSynthesisUtterance(title + ". " + text);
+    u.lang = "vi-VN";
+    u.rate = parseFloat(document.getElementById("rateSelect").value);
+    window.speechSynthesis.speak(u);
+    document.getElementById("playBtn").textContent = "⏸ Tạm dừng";
+  }
+  function toggleSpeak() {
+    if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+      window.speechSynthesis.pause();
+      document.getElementById("playBtn").textContent = "▶ Tiếp tục";
+    } else if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      document.getElementById("playBtn").textContent = "⏸ Tạm dừng";
+    } else if (currentBook) {
+      playBook(currentBook.title, currentBook.text);
+    } else {
+      playBook(books[0].title, books[0].summary);
+    }
+  }
+  function stopSpeak() {
+    window.speechSynthesis.cancel();
+    document.getElementById("playBtn").textContent = "▶ Phát";
+  }
+  function changeRate() {
+    if (currentBook && window.speechSynthesis.speaking) playBook(currentBook.title, currentBook.text);
+  }
+
+  function toggleAmbient() {
+    const btn = document.getElementById("ambientBtn");
+    if (!isAmbientOn) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine"; osc.frequency.value = 432;
+      gain.gain.value = 0.03;
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start();
+      isAmbientOn = true;
+      btn.textContent = "🎵 Nhạc 432Hz: Bật";
+    } else {
+      if (osc) osc.stop();
+      if (audioCtx) audioCtx.close();
+      isAmbientOn = false;
+      btn.textContent = "🎵 Nhạc 432Hz: Tắt";
+    }
+  }
+
+  function setFont(sz) { document.documentElement.style.setProperty("--font-size", sz + "px"); }
+  function setTheme(cls) { document.body.className = cls; }
+  function openQR() {
+    const url = encodeURIComponent(window.location.href);
+    document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${url}`;
+    document.getElementById("qrModal").classList.add("active");
+  }
+  function shareApp() {
+    navigator.clipboard.writeText(window.location.href).then(() => alert("Đã sao chép đường link Tủ Sách! Ông chủ dán vào Zalo gửi bạn bè nhé."));
+  }
+
+  renderTags();
+  renderBooks();
+</script>
+</body>
+</html>
