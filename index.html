@@ -777,6 +777,15 @@
           <button class="btn" onclick="setFontSize(15)">A</button>
           <button class="btn" onclick="setFontSize(19)">A+</button>
           <button class="btn" onclick="setFontSize(23)">A++</button>
+          <select id="karaokeLangMode" onchange="onLangModeChange(this.value)" style="padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);font-size:0.8rem;font-weight:600;">
+            <option value="vi">Giọng Việt (VN)</option>
+            <option value="en">Giọng Anh (EN)</option>
+            <option value="en2vi">Dịch EN -&gt; VN (Đọc tiếng Việt)</option>
+          </select>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.8rem;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="autoTranslateToggle" onchange="onAutoTranslateToggle(this.checked)" />
+            🌐 Tự động dịch sang tiếng Việt
+          </label>
           <select id="karaokeSpeed" onchange="document.getElementById('speedSelect').value=this.value" style="padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);font-size:0.8rem;font-weight:600;">
             <option value="0.8">0.8x (Chậm)</option>
             <option value="1" selected>1.0x (Chuẩn)</option>
@@ -1022,6 +1031,45 @@
     let karaokePlaying = false;
     let renderedKaraokePage = -1;
     const KARAOKE_PAGE_SIZE = 30;
+    const translationCache = new Map();
+
+    function isEnglishText(sentences) {
+      const sample = sentences.slice(0, 5).join(' ');
+      return sample.length > 20 && !/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(sample);
+    }
+
+    function onLangModeChange(val) {
+      document.getElementById('autoTranslateToggle').checked = (val === 'en2vi');
+      renderedKaraokePage = -1;
+      updateKaraokeUI();
+    }
+
+    function onAutoTranslateToggle(checked) {
+      document.getElementById('karaokeLangMode').value = checked ? 'en2vi' : 'vi';
+      renderedKaraokePage = -1;
+      updateKaraokeUI();
+    }
+
+    async function translateEnToVi(text) {
+      if (!text) return '';
+      if (translationCache.has(text)) return translationCache.get(text);
+      try {
+        const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=${encodeURIComponent(text)}`);
+        const data = await res.json();
+        const vi = (data && data[0]) ? data[0].map(item => item[0]).join('') : text;
+        translationCache.set(text, vi);
+        return vi;
+      } catch {
+        return text;
+      }
+    }
+
+    function prefetchTranslations(startIdx) {
+      for (let i = startIdx + 1; i <= startIdx + 3 && i < karaokeSentences.length; i++) {
+        const s = karaokeSentences[i];
+        if (!translationCache.has(s)) translateEnToVi(s);
+      }
+    }
     let fallbackAudio = new Audio();
     let currentKaraokeBookId = null;
     let savedOfflineIds = new Set();
@@ -1153,8 +1201,23 @@
 
     function loadKaraokeSentences(sentences) {
       karaokeSentences = sentences.filter(s => s && s.trim().length > 0);
+      if (isEnglishText(karaokeSentences)) {
+        document.getElementById('karaokeLangMode').value = 'en2vi';
+        document.getElementById('autoTranslateToggle').checked = true;
+      }
       renderedKaraokePage = -1;
       updateKaraokeUI();
+    }
+
+    function renderSentenceHtml(s, i) {
+      const mode = document.getElementById('karaokeLangMode').value;
+      if (mode === 'en2vi') {
+        const vi = translationCache.get(s);
+        if (vi && vi !== s) {
+          return `<span class="karaoke-sentence" id="ks-${i}" onclick="jumpKaraoke(${i})" style="display:block;margin-bottom:8px;"><span>${vi}</span><span style="display:block;font-size:0.78em;color:var(--text-muted);font-weight:400;">${s}</span></span>`;
+        }
+      }
+      return `<span class="karaoke-sentence" id="ks-${i}" onclick="jumpKaraoke(${i})">${s} </span>`;
     }
 
     function updateKaraokeUI() {
@@ -1164,10 +1227,10 @@
         const start = page * KARAOKE_PAGE_SIZE;
         const end = Math.min(start + KARAOKE_PAGE_SIZE, karaokeSentences.length);
         const box = document.getElementById('karaokeBox');
-        box.innerHTML = karaokeSentences.slice(start, end).map((s, offset) => {
-          const i = start + offset;
-          return `<span class="karaoke-sentence" id="ks-${i}" onclick="jumpKaraoke(${i})">${s} </span>`;
-        }).join('');
+        box.innerHTML = karaokeSentences.slice(start, end).map((s, offset) => renderSentenceHtml(s, start + offset)).join('');
+      } else if (document.getElementById('karaokeLangMode').value === 'en2vi') {
+        const curEl = document.getElementById(`ks-${karaokeIndex}`);
+        if (curEl) curEl.outerHTML = renderSentenceHtml(karaokeSentences[karaokeIndex], karaokeIndex);
       }
       document.querySelectorAll('.karaoke-sentence').forEach(el => el.classList.remove('karaoke-active'));
       const active = document.getElementById(`ks-${karaokeIndex}`);
@@ -1195,13 +1258,13 @@
       return chunks;
     }
 
-    function playFallbackTTS(text, rate, onDone) {
+    function playFallbackTTS(text, rate, lang, onDone) {
       const chunks = splitTtsChunks(text, 175);
       let cIdx = 0;
       function nextChunk() {
         if (!karaokePlaying) return;
         if (cIdx >= chunks.length) { onDone(); return; }
-        fallbackAudio.src = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(chunks[cIdx])}`;
+        fallbackAudio.src = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${lang}&client=tw-ob&q=${encodeURIComponent(chunks[cIdx])}`;
         fallbackAudio.playbackRate = rate;
         fallbackAudio.onended = () => { cIdx++; nextChunk(); };
         fallbackAudio.onerror = () => { cIdx++; nextChunk(); };
@@ -1210,7 +1273,7 @@
       nextChunk();
     }
 
-    function speakKaraokeSentence(idx) {
+    async function speakKaraokeSentence(idx) {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       fallbackAudio.pause();
       if (idx < 0 || idx >= karaokeSentences.length) {
@@ -1219,14 +1282,24 @@
         return;
       }
       karaokeIndex = idx;
+      const mode = document.getElementById('karaokeLangMode').value;
+      let textToSpeak = karaokeSentences[idx];
+      let targetLang = (mode === 'en') ? 'en' : 'vi';
+
+      if (mode === 'en2vi') {
+        textToSpeak = await translateEnToVi(karaokeSentences[idx]);
+        if (!karaokePlaying) return;
+        prefetchTranslations(idx);
+      }
+
       updateKaraokeUI();
       if (currentKaraokeBookId !== null) dbUpdateLastIndex(currentKaraokeBookId, idx);
       const rate = parseFloat(document.getElementById('karaokeSpeed').value || '1');
       const voices = ('speechSynthesis' in window)
-        ? window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('vi'))
+        ? window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(targetLang))
         : [];
       if (voices.length === 0) {
-        playFallbackTTS(karaokeSentences[idx], rate, () => {
+        playFallbackTTS(textToSpeak, rate, targetLang, () => {
           if (karaokePlaying && karaokeIndex + 1 < karaokeSentences.length) {
             speakKaraokeSentence(karaokeIndex + 1);
           } else {
@@ -1236,14 +1309,14 @@
         });
         return;
       }
-      const utter = new SpeechSynthesisUtterance(karaokeSentences[idx]);
-      utter.lang = 'vi-VN';
+      const utter = new SpeechSynthesisUtterance(textToSpeak);
+      utter.lang = targetLang === 'en' ? 'en-US' : 'vi-VN';
       utter.rate = rate;
       const gender = document.getElementById('voiceGender').value;
       const preferred = voices.find(v => gender === 'male'
-        ? /namminh|nam|male|minh|an/i.test(v.name)
-        : /hoaimy|nữ|nu|female|linh|mai|hoai/i.test(v.name)
-      ) || voices.find(v => /google tiếng việt|microsoft/i.test(v.name)) || voices[0];
+        ? /namminh|nam|male|minh|an|david|mark/i.test(v.name)
+        : /hoaimy|nữ|nu|female|linh|mai|hoai|zira|samantha/i.test(v.name)
+      ) || voices.find(v => /google|microsoft/i.test(v.name)) || voices[0];
       utter.voice = preferred;
       utter.onend = () => {
         if (karaokePlaying && karaokeIndex + 1 < karaokeSentences.length) {
