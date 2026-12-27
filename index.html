@@ -859,17 +859,28 @@
       if (!currentBook) return;
       document.getElementById('readerTitle').textContent = currentBook.title;
       document.getElementById('readerAuthor').textContent = `${currentBook.author} · ${currentBook.category}`;
-      readerPages = [
-        `<h3 class="serif" style="font-size:1.4em;margin-bottom:10px;">${currentBook.title}</h3><p><strong>Tác giả:</strong> ${currentBook.author}</p><p style="margin-top:10px;">Chào mừng bạn đến với trình đọc sách lật 3D của <strong>Tủ Sách Tinh Hoa — Phạm Quang Hồng</strong>. Hãy điều chỉnh cỡ chữ A / A+ / A++ cho phù hợp với mắt của bạn.</p>`,
-        `<h4 class="serif" style="font-size:1.2em;margin-bottom:8px;">Gợi ý đọc sách hiệu quả</h4><p>1. Dành 15-20 phút mỗi sáng trong không gian yên tĩnh.<br/>2. Ghi chú lại 1 ý tưởng tâm đắc nhất để áp dụng ngay hôm nay.<br/>3. Bạn có thể bấm nút <strong>"Xem PDF gốc"</strong> ở góc trên để đọc toàn văn tài liệu.</p>`,
-        `<h4 class="serif" style="font-size:1.2em;margin-bottom:8px;">Thông tin tệp sách</h4><p>Định dạng: <strong>${currentBook.format}</strong> (${currentBook.sizeMB} MB)<br/>Đường dẫn: <code>${currentBook.path}</code></p>`
-      ];
-      readerPage = 1;
-      showingPdf = false;
-      document.getElementById('flipStage').style.display = 'flex';
-      document.getElementById('pdfFrame').style.display = 'none';
-      document.getElementById('btnTogglePdf').textContent = '📄 Xem PDF gốc';
-      renderReaderPage();
+      const frame = document.getElementById('pdfFrame');
+      const stage = document.getElementById('flipStage');
+      if (currentBook.driveId) {
+        frame.src = `https://drive.google.com/file/d/${currentBook.driveId}/preview`;
+        frame.style.display = 'block';
+        stage.style.display = 'none';
+      } else {
+        frame.src = '';
+        frame.style.display = 'none';
+        stage.style.display = 'flex';
+        document.getElementById('readerContent').innerHTML = `
+          <div style="text-align:center;padding:24px 12px;">
+            <h3 class="serif" style="font-size:1.5em;margin-bottom:8px;">${currentBook.title}</h3>
+            <p style="color:var(--text-muted);margin-bottom:22px;">Tác giả: <strong>${currentBook.author}</strong> · ${currentBook.format} (${currentBook.sizeMB} MB)</p>
+            <a class="btn btn-primary" href="${DRIVE_FOLDER_URL}" target="_blank" rel="noopener" style="padding:14px 26px;font-size:1rem;">
+              📖 Mở toàn bộ sách trên Google Drive
+            </a>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-top:16px;">Bấm nút trên để đọc trọn vẹn cuốn sách trực tuyến trên Google Drive.</p>
+          </div>
+        `;
+        document.getElementById('pageIndicator').textContent = 'Đọc trực tuyến';
+      }
       document.getElementById('readerModal').classList.add('open');
     }
 
@@ -940,15 +951,24 @@
         return;
       }
       window.speechSynthesis.cancel();
+      const voices = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('vi'));
+      if (voices.length === 0) {
+        const msg = 'Trình duyệt này chưa có giọng tiếng Việt — ông/bà hãy mở web bằng Microsoft Edge hoặc trên điện thoại để nghe giọng tiếng Việt chuẩn nhé.';
+        document.getElementById('audioStatus').textContent = msg;
+        showToast(msg);
+        isPlaying = false;
+        document.getElementById('btnPlayPause').textContent = '▶ Phát';
+        return;
+      }
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'vi-VN';
       utter.rate = parseFloat(document.getElementById('speedSelect').value);
       const gender = document.getElementById('voiceGender').value;
-      const voices = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes('vi'));
-      if (voices.length > 0) {
-        const match = voices.find(v => gender === 'male' ? /nam|male|minh|an/i.test(v.name) : /nữ|nu|female|linh|mai|hoai/i.test(v.name));
-        utter.voice = match || voices[0];
-      }
+      const preferred = voices.find(v => gender === 'male'
+        ? /namminh|nam|male|minh|an/i.test(v.name)
+        : /hoaimy|nữ|nu|female|linh|mai|hoai/i.test(v.name)
+      ) || voices.find(v => /google tiếng việt|microsoft/i.test(v.name)) || voices[0];
+      utter.voice = preferred;
       utter.onend = () => {
         isPlaying = false;
         document.getElementById('btnPlayPause').textContent = '▶ Phát';
