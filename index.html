@@ -755,13 +755,23 @@
           <option value="1.25">1.25x</option>
           <option value="1.5">1.5x</option>
         </select>
+        <button class="btn" id="btnMp3Mode" title="Nghe Sách Nói MP3">🎧 Nghe MP3</button>
+        <input type="file" id="mp3FileInput" accept=".mp3,audio/*" style="display:none">
+        <audio id="mp3BookPlayer" controls style="display:none;height:34px;max-width:240px;"></audio>
         <select id="sleepSelect" title="Hẹn giờ ngủ">
           <option value="0">Hẹn giờ: Tắt</option>
           <option value="15">15 phút</option>
           <option value="30">30 phút</option>
           <option value="60">60 phút</option>
         </select>
-        <button class="btn" id="btnAlpha">🎵 Alpha 432Hz: Tắt</button>
+        <select id="bgmSelect" title="Nhạc nền không lời">
+          <option value="">🎵 Nhạc nền: Tắt</option>
+          <option value="nhac-piano.mp3">🎹 Piano Cổ Điển</option>
+          <option value="nhac-baroque.mp3">🎻 Baroque 60 BPM</option>
+          <option value="nhac-emotional.mp3">🎶 Ambient / Emotional nhẹ nhàng</option>
+        </select>
+        <input type="range" id="bgmVolume" min="0" max="1" step="0.05" value="0.2" title="Âm lượng nhạc nền" style="width:76px;accent-color:var(--primary,#8b5a2b);cursor:pointer;">
+        <audio id="bgmAudio" loop preload="none"></audio>
       </div>
     </div>
   </div>
@@ -1557,7 +1567,9 @@
       if (mins > 0) {
         sleepTimerId = setTimeout(() => {
           window.speechSynthesis.cancel();
-          if (alphaOn) toggleAlpha();
+          stopBgm();
+          const mp3Player = document.getElementById('mp3BookPlayer');
+          if (mp3Player) mp3Player.pause();
           isPlaying = false;
           document.getElementById('btnPlayPause').textContent = '▶ Phát';
           showToast('Đã hết giờ hẹn ngủ.');
@@ -1566,31 +1578,76 @@
       }
     };
 
-    document.getElementById('btnAlpha').onclick = toggleAlpha;
-    function toggleAlpha() {
-      if (!alphaOn) {
-        alphaCtx = new (window.AudioContext || window.webkitAudioContext)();
-        alphaGain = alphaCtx.createGain();
-        alphaGain.gain.value = 0.04;
-        alphaOsc1 = alphaCtx.createOscillator();
-        alphaOsc2 = alphaCtx.createOscillator();
-        alphaOsc1.type = 'sine'; alphaOsc1.frequency.value = 432;
-        alphaOsc2.type = 'sine'; alphaOsc2.frequency.value = 440; // 8Hz Alpha beat
-        alphaOsc1.connect(alphaGain);
-        alphaOsc2.connect(alphaGain);
-        alphaGain.connect(alphaCtx.destination);
-        alphaOsc1.start();
-        alphaOsc2.start();
-        alphaOn = true;
-        document.getElementById('btnAlpha').textContent = '🎵 Alpha 432Hz: Bật';
-      } else {
-        if (alphaOsc1) alphaOsc1.stop();
-        if (alphaOsc2) alphaOsc2.stop();
-        if (alphaCtx) alphaCtx.close();
-        alphaOn = false;
-        document.getElementById('btnAlpha').textContent = '🎵 Alpha 432Hz: Tắt';
-      }
+    const bgmAudio = document.getElementById('bgmAudio');
+    const bgmSelect = document.getElementById('bgmSelect');
+    const bgmVolume = document.getElementById('bgmVolume');
+    bgmAudio.volume = 0.2;
+
+    function stopBgm() {
+      bgmAudio.pause();
+      bgmAudio.currentTime = 0;
+      bgmAudio.removeAttribute('src');
+      bgmAudio.load();
+      bgmSelect.value = '';
     }
+
+    bgmSelect.onchange = () => {
+      const src = bgmSelect.value;
+      bgmAudio.pause();
+      bgmAudio.currentTime = 0;
+      if (!src) {
+        bgmAudio.removeAttribute('src');
+        bgmAudio.load();
+        return;
+      }
+      bgmAudio.src = src;
+      bgmAudio.volume = parseFloat(bgmVolume.value || '0.2');
+      bgmAudio.play().catch(() => {
+        showToast('Không thể phát nhạc nền — hãy bấm lại hoặc kiểm tra file ' + src);
+      });
+    };
+
+    bgmVolume.oninput = () => {
+      bgmAudio.volume = parseFloat(bgmVolume.value || '0.2');
+    };
+
+    const btnMp3Mode = document.getElementById('btnMp3Mode');
+    const mp3FileInput = document.getElementById('mp3FileInput');
+    const mp3BookPlayer = document.getElementById('mp3BookPlayer');
+
+    btnMp3Mode.onclick = () => {
+      stopBgm();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      isPlaying = false;
+      document.getElementById('btnPlayPause').textContent = '▶ Phát';
+
+      if (currentAudioBook && currentAudioBook.mp3) {
+        mp3BookPlayer.src = currentAudioBook.mp3;
+        mp3BookPlayer.style.display = 'inline-block';
+        mp3BookPlayer.play().catch(() => {
+          showToast('Chưa có file MP3 trên máy chủ — hãy chọn file MP3 từ máy tính.');
+          mp3FileInput.click();
+        });
+      } else {
+        mp3FileInput.click();
+      }
+    };
+
+    mp3BookPlayer.onerror = () => {
+      showToast('Không tìm thấy file MP3 — hãy chọn file MP3 từ máy tính.');
+      mp3BookPlayer.style.display = 'none';
+      mp3FileInput.click();
+    };
+
+    mp3FileInput.onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      stopBgm();
+      mp3BookPlayer.src = URL.createObjectURL(file);
+      mp3BookPlayer.style.display = 'inline-block';
+      document.getElementById('audioStatus').textContent = 'Đang phát MP3: ' + file.name;
+      mp3BookPlayer.play().catch(() => {});
+    };
 
     function showToast(msg) {
       const t = document.getElementById('toast');
